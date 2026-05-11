@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Regex Mastery - 80 MCQ Trainer</title>
+<style>
+    :root {
+        --py-blue: #3776ab;
+        --py-yellow: #ffde57;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-dark: #2d3436;
+    }
+    body { 
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 20px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 850px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 30px; 
+        border-radius: 15px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    .header { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 10px; 
+        color: #636e72; 
+        font-family: sans-serif;
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 10px; 
+        border-radius: 5px; 
+        margin-bottom: 30px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: linear-gradient(90deg, var(--py-blue), var(--py-yellow)); 
+        width: 0%; 
+        transition: 0.4s ease-in-out; 
+    }
+    .q-box h2 { 
+        font-size: 1.15rem; 
+        color: var(--text-dark); 
+        line-height: 1.6; 
+        margin-bottom: 25px; 
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 5px solid var(--py-blue);
+        white-space: pre-wrap;
+    }
+    .opt { 
+        display: block; 
+        padding: 15px 20px; 
+        margin-bottom: 12px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 10px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1.05rem;
+        font-family: sans-serif;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--py-blue); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; 
+        padding: 20px; 
+        border-radius: 10px; 
+        background: #fffdf2; 
+        border-left: 6px solid var(--py-yellow); 
+        display: none; 
+        animation: slideUp 0.4s ease;
+        line-height: 1.6;
+        font-family: sans-serif;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 40px; 
+        padding-top: 20px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 12px 32px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 1rem; 
+        transition: 0.3s; 
+        font-family: sans-serif;
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; font-family: sans-serif; }
+    .final-score { font-size: 4.5rem; color: #000037; font-weight: 800; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1/80</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Parsing Regex Pattern...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Pattern Match Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; margin-bottom: 30px; color: #636e72;"></p>
+        <button class="btn-next" onclick="location.reload()">Re-Run Scanner</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"What does \\d represent in Python regex?\nimport re\nre.findall(r'\\d', 'abc123')", o:["Any alphabet", "Any whitespace", "Any digit", "Any special character"], a:2, e:"\\d matches numeric digits from 0–9. In 'abc123', it finds ['1', '2', '3']."},
+    {q:"What will be the output?\nimport re\ntext = 'hello123'\nprint(re.findall(r'\\w+', text))", o:["['hello']", "['123']", "['hello123']", "['h','e','l']"], a:2, e:"\\w matches alphabets, digits, and underscores. The '+' quantifier means one or more occurrences, capturing the entire string."},
+    {q:"What does \\s match?", o:["Digits only", "Spaces and whitespace characters", "Symbols only", "Uppercase letters"], a:1, e:"\\s is the character class for whitespace, including spaces, tabs, and newlines."},
+    {q:"What is the output?\nimport re\ntext = 'a1 b2'\nprint(re.findall(r'\\d+', text))", o:["['a1', 'b2']", "['1', '2']", "['12']", "[]"], a:1, e:"\\d+ extracts continuous groups of digits. It skips 'a', 'b', and spaces."},
+    {q:"Which module is required for regex in Python?", o:["regex", "pyregex", "re", "pattern"], a:2, e:"Python provides the built-in 're' module for all standard regular expression operations."},
+    {q:"What is the output?\nimport re\nprint(re.findall(r'\\w', 'ab_1'))", o:["['a','b']", "['_']", "['1']", "['a','b','_','1']"], a:3, e:"\\w (word character) includes lowercase letters, uppercase letters, digits, and the underscore character."},
+    {q:"Which regex matches only sequences of digits?", o:["\\w+", "\\s+", "\\d+", ".+"], a:2, e:"\\d matches a digit, and the '+' quantifier ensures it matches one or more in a row."},
+    {q:"What will be the output?\nimport re\ntext = 'python regex'\nprint(re.findall(r'\\s', text))", o:["['pythonregex']", "[' ']", "[]", "['python', 'regex']"], a:1, e:"There is exactly one space between 'python' and 'regex', which \\s captures as an item in a list."},
+    {q:"What does + mean in regex?", o:["Zero or one", "Exactly one", "One or more", "Zero or more"], a:2, e:"+ is a quantifier that requires the preceding token to appear at least once."},
+    {q:"What is the output?\nimport re\nprint(re.findall(r'\\d', '2026'))", o:["['2026']", "['2','0','2','6']", "[]", "['20','26']"], a:1, e:"Without a quantifier like '+', \\d matches each digit character individually."},
+    {q:"Which regex symbol matches alphanumeric 'word' characters?", o:["\\w", "\\s", "\\d", "\\b"], a:0, e:"\\w represents [a-zA-Z0-9_]."},
+    {q:"What is the output?\nimport re\ntext = 'abc 123 xyz'\nprint(re.findall(r'\\w+', text))", o:["['abc123xyz']", "['abc','123','xyz']", "['123']", "[]"], a:1, e:"\\w+ captures continuous characters but stops at the spaces, returning a list of three distinct words."},
+    {q:"Which regex pattern matches whitespace specifically?", o:["\\s", "\\w", "\\d", "\\t"], a:0, e:"\\s is the general token for all whitespace types (space, tab, etc.)."},
+    {q:"What is the output?\nimport re\nprint(re.findall(r'\\d+', 'ab12cd34'))", o:["['12', '34']", "['1','2','3','4']", "['ab','cd']", "[]"], a:0, e:"\\d+ groups consecutive digits together, finding the two clusters '12' and '34'."},
+    {q:"What does . (dot) mean in regex?", o:["Only dot character", "Any character except newline", "Digits only", "Spaces only"], a:1, e:". is a wildcard that matches any single character except for the newline character (\\n)."},
+    {q:"Which function returns a list containing all matches?", o:["re.search()", "re.match()", "re.findall()", "re.replace()"], a:2, e:"re.findall() iterates through the whole string and returns all non-overlapping matches as a list."},
+    {q:"What is the output?\nimport re\nprint(re.findall(r'.', 'ab'))", o:["['ab']", "['a','b']", "[]", "[' ']"], a:1, e:"The dot matches 'a', then 'b', resulting in two items in the list."},
+    {q:"What does * mean in regex?", o:["One or more", "Zero or more", "Exactly one", "Only digits"], a:1, e:"* is the Kleene star; it matches the preceding token zero or more times."},
+    {q:"What is the output?\nimport re\nprint(re.findall(r'\\s', 'a b c'))", o:["[' ', ' ']", "['a','b','c']", "[]", "['abc']"], a:0, e:"There are two spaces in the string 'a b c', so \\s finds both independently."},
+    {q:"Which regex represents alphabets, digits, and underscore?", o:["\\s", "\\w", "\\d", "."], a:1, e:"\\w is the standard token for word characters."},
+    {q:"What is the output?\nimport re\ntext = '216.08.094.196'\nprint(re.sub(r'\\b0+(\\d)', r'\\1', text))", o:["216.08.094.196", "216.8.94.196", "216.08.94.196", "Error"], a:1, e:"This regex looks for word boundaries followed by zeros and a digit, effectively removing leading zeros in IP octets."},
+    {q:"Which regex token represents a word boundary?", o:["\\b", "\\d", "\\w", "\\s"], a:0, e:"\\b is a zero-width assertion that matches the position between a word character and a non-word character."},
+    {q:"What is the output?\nimport re\ntext = 'thisIsPython'\nprint(re.sub(r'([a-z])([A-Z])', r'\\1_\\2', text).lower())", o:["thisispython", "this_is_python", "this_Is_Python", "this_python"], a:1, e:"It finds the boundary between lowercase and uppercase, inserts an underscore, and then converts the result to lowercase."},
+    {q:"Which regex quantifier means 'zero or one'?", o:["+", "?", "*", "{2}"], a:1, e:"The question mark (?) makes the preceding element optional (0 or 1 matches)."},
+    {q:"What is the output?\nimport re\nprint(re.findall(r'\\bcat\\b', 'cat scatter caterpillar'))", o:["['cat','scatter']", "['cat']", "['scatter']", "[]"], a:1, e:"\\b assertions ensure that 'cat' is matched only when it is a whole word, not part of 'scatter'."},
+    {q:"What does {2,4} mean in regex?", o:["Exactly 2", "Exactly 4", "Between 2 and 4 repetitions", "Infinite repetitions"], a:2, e:"Curly braces with two numbers specify a minimum and maximum range for repetitions."},
+    {q:"What is the output?\nimport re\nprint(re.findall(r'[A-Z]', 'PyThOn'))", o:["['P','T','O']", "['y','h','n']", "['PyThOn']", "[]"], a:0, e:"The character class [A-Z] filters for all uppercase English letters."},
+    {q:"Which function is used to replace matched patterns with a string?", o:["findall()", "split()", "sub()", "group()"], a:2, e:"re.sub() (substitute) searches for patterns and replaces them with a specified replacement string."},
+    {q:"What is the output?\nimport re\ntext = 'abc123xyz'\nprint(re.findall(r'[a-z]+', text))", o:["['abc123xyz']", "['abc','xyz']", "['123']", "[]"], a:1, e:"[a-z]+ finds continuous sequences of lowercase letters, skipping the digits '123'."},
+    {q:"What is the output?\nimport re\nprint(bool(re.match(r'\\d+', '123abc')))", o:["False", "True", "Error", "None"], a:1, e:"re.match() checks for a match only at the very beginning of the string. Since '123abc' starts with digits, it returns True."},
+    {q:"What is the output?\nimport re\ntext = 'aaa111bbb222'\nprint(re.findall(r'[a-z]+|\\d+', text))", o:["['aaa111bbb222']", "['aaa','111','bbb','222']", "['111','222']", "[]"], a:1, e:"The '|' is an OR operator. It alternates between matching letter groups and digit groups."},
+    {q:"Which regex pattern matches a simple valid email structure?", o:["\\w+@\\w+\\.\\w+", "\\d+@\\d+", "[a-z]+", ".*"], a:0, e:"\\w+@\\w+\\.\\w+ is a basic pattern for 'word@word.word'."},
+    {q:"What is the output?\nimport re\ntext = 'ThisIsRegexExample'\nprint(re.sub(r'(?<!^)(?=[A-Z])', '_', text).lower())", o:["this_is_regex_example", "thisisregexexample", "this_Is_Regex_Example", "Error"], a:0, e:"This uses lookaheads and lookbehinds to insert underscores before internal uppercase letters (CamelCase to snake_case)."},
+    {q:"Which regex feature allows checking a condition without consuming characters?", o:["Lookahead", "Binary Trees", "Heap Sort", "Merge Sort"], a:0, e:"Lookaheads and Lookbehinds are 'Zero-width assertions' that check conditions without moving the regex cursor."},
+    {q:"What is the output?\nimport re\ntext = '00123'\nprint(re.sub(r'^0+', '', text))", o:["00123", "123", "0123", "Error"], a:1, e:"^0+ targets zeros only at the start of the string and replaces them with an empty string."},
+    {q:"What does ^ represent in regex?", o:["End of string", "Start of string", "Any digit", "Negation only"], a:1, e:"^ acts as an anchor for the beginning of the string (unless inside [ ], where it means negation)."},
+    {q:"What does $ represent?", o:["Currency symbol", "End of string", "Space", "Any character"], a:1, e:"$ is the anchor representing the end of the string."},
+    {q:"What is the output?\nimport re\nprint(re.findall(r'\\b\\w{4}\\b', 'this is regex code'))", o:["['this','code']", "['regex']", "['this','is']", "[]"], a:0, e:"\\w{4} matches exactly 4-letter words. 'this' and 'code' fit; 'regex' (5) and 'is' (2) do not."},
+    {q:"What is the output?\nimport re\ntext = 'abc123'\nprint(re.split(r'\\d+', text))", o:["['abc', '']", "['123']", "['abc123']", "[]"], a:0, e:"re.split() uses the digits as the delimiter. It leaves 'abc' and an empty string after the digits."},
+    {q:"Which regex operator is used for alternation (OR logic)?", o:["&", "|", ":", "!"], a:1, e:"The vertical bar (|) allows the regex to match either the pattern on the left or the one on the right."},
+    {q:"What is the output?\nimport re\nprint(bool(re.fullmatch(r'\\d+', '12345')))", o:["False", "True", "None", "Error"], a:1, e:"fullmatch() only returns a match object if the pattern matches the entire string from start to finish."},
+    {q:"Which method validates that the pattern matches the entire string?", o:["search()", "match()", "fullmatch()", "findall()"], a:2, e:"fullmatch() ensures no characters are left unmatched at the start or end."},
+    {q:"What is the output?\nimport re\ntext = 'AA11BB22'\nprint(re.findall(r'[A-Z]{2}', text))", o:["['AA','BB']", "['11','22']", "['AA11']", "[]"], a:0, e:"[A-Z]{2} targets exactly two uppercase letters together."},
+    {q:"What can happen to regex complexity in the worst-case scenario?", o:["Always O(1)", "Always O(log n)", "Exponential time", "Always O(n²)"], a:2, e:"Poorly written regex with nested quantifiers can lead to 'Catastrophic Backtracking' and exponential execution time."},
+    {q:"Which regex application is most frequently used in data validation?", o:["Printing stars", "Removing spaces", "Email/IP validation", "Variable declaration"], a:2, e:"Regex is the industry standard for validating formats like emails, IP addresses, and complex passwords."},
+    {q:"What is the output?\nimport re\ntext = 'a b\\tc'\nprint(len(re.findall(r'\\s', text)))", o:["1", "2", "3", "4"], a:1, e:"\\s finds the space (' ') and the tab ('\\t'). Total length of the result list is 2."},
+    {q:"What is the output?\nimport re\nprint(re.findall(r'\\D+', 'abc123xyz'))", o:["['123']", "['abc','xyz']", "['abc123xyz']", "[]"], a:1, e:"\\D matches any non-digit character. '+' groups them into continuous blocks."},
+    {q:"Which regex pattern matches hexadecimal digits?", o:["[0-9A-Fa-f]+", "\\d+", "[a-z]+", "[A-Z]+"], a:0, e:"Hexadecimal includes digits 0-9 and letters A through F (case-insensitive)."},
+    {q:"What is the output?\nimport re\nprint(bool(re.search(r'cat', 'concatenate')))", o:["False", "True", "Error", "None"], a:1, e:"re.search() looks for the pattern anywhere in the string, and 'cat' is found inside 'concatenate'."},
+    {q:"Which method searches the string and returns only the first occurrence found?", o:["findall()", "search()", "sub()", "split()"], a:1, e:"search() scans the string and stops as soon as it finds the first match."},
+    {q:"What is the output?\nimport re\nprint(re.findall(r'\\b[a-z]{5}\\b', 'apple mango kiwi grapes'))", o:["['apple','mango']", "['kiwi']", "['grapes']", "[]"], a:0, e:"It finds 5-letter words. 'apple' and 'mango' qualify; 'kiwi' (4) and 'grapes' (6) do not."},
+    {q:"Which regex pattern removes all whitespace sequences?", o:["\\d+", "\\s+", "[A-Z]+", "."], a:1, e:"\\s+ matches one or more whitespace characters together."},
+    {q:"What is the output?\nimport re\ntext = '___abc123'\nprint(re.findall(r'\\w+', text))", o:["['abc123']", "['___abc123']", "['123']", "[]"], a:1, e:"\\w includes underscores, so the entire string is matched as one word group."},
+    {q:"Which feature allows you to check for multiple requirements in passwords?", o:["Lookahead assertions", "Bubble Sort", "Binary Search", "DFS"], a:0, e:"Lookaheads check if a pattern (like a digit or capital letter) exists ahead without consuming the string."},
+    {q:"Which regex challenge is most common in software engineering interviews?", o:["Print pattern", "Reverse integer", "CamelCase to snake_case", "Addition program"], a:2, e:"Converting CamelCase to snake_case is a classic test of regex replacement and assertions."}
+];
+
+let cur = 0;
+let score = 0;
+let answers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('opt-list');
+    list.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (answers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === answers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        list.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (answers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Regex Breakdown:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').innerText = cur === quizData.length - 1 ? 'Finish Simulation' : 'Next';
+}
+
+function selectOption(idx) {
+    if (answers[cur] !== null) return;
+    answers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showResults();
+    } else {
+        loadQ();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Regex Ninja! You understand patterns, lookaheads, and word boundaries perfectly.";
+    else if(pct >= 70) msg = "Senior Developer. You have a solid grasp of regex character classes and quantifiers.";
+    else msg = "Backtracking Detected: Review character classes (\\d, \\w) and anchors (^, $) to improve.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

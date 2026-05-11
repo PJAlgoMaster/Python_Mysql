@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Database Mastery - 90 MCQ Trainer</title>
+<style>
+    :root {
+        --cloud-blue: #00a8ff;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-dark: #2d3436;
+    }
+    body { 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 20px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 850px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 30px; 
+        border-radius: 15px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    .header { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 10px; 
+        color: #636e72; 
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 10px; 
+        border-radius: 5px; 
+        margin-bottom: 30px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: var(--cloud-blue); 
+        width: 0%; 
+        transition: 0.4s ease-in-out; 
+    }
+    .q-box h2 { 
+        font-size: 1.3rem; 
+        color: var(--text-dark); 
+        line-height: 1.5; 
+        margin-bottom: 25px; 
+    }
+    .opt { 
+        display: block; 
+        padding: 15px 20px; 
+        margin-bottom: 12px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 10px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1.05rem;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--cloud-blue); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; 
+        padding: 20px; 
+        border-radius: 10px; 
+        background: #e1f5fe; 
+        border-left: 6px solid var(--cloud-blue); 
+        display: none; 
+        animation: slideUp 0.4s ease;
+        line-height: 1.6;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 40px; 
+        padding-top: 20px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 12px 32px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 1rem; 
+        transition: 0.3s; 
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; }
+    .final-score { font-size: 4.5rem; color: #000037; font-weight: 800; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1/90</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Connecting to RDS Instance...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Cloud Database Expert!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; margin-bottom: 30px; color: #636e72;"></p>
+        <button class="btn-next" onclick="location.reload()">Restart Training</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"Which statement best differentiates an On-Prem MySQL deployment from a Cloud MySQL deployment?", o:["On-Prem automatically distributes storage across regions", "On-Prem requires manual hardware management while Cloud abstracts it", "On-Prem prevents replication", "On-Prem supports only physical servers"], a:1, e:"On-premise requires the organization to handle physical servers, power, and cooling. Cloud MySQL (like RDS) handles the hardware layer for you."},
+    {q:"In Amazon RDS, what is the primary purpose of automated backups?", o:["To increase query throughput", "To create snapshots for restoration during data loss", "To distribute database shards", "To convert transactional workloads to analytical"], a:1, e:"Automated backups allow for point-in-time recovery and snapshot restoration in case of failures or corruption."},
+    {q:"Which scaling method primarily increases CPU and RAM resources on a single database server?", o:["Horizontal scaling", "Distributed scaling", "Vertical scaling", "Parallel scaling"], a:2, e:"Vertical scaling (scaling up) means upgrading the hardware specs of an existing machine."},
+    {q:"What is the major advantage of horizontal scaling?", o:["It eliminates replication", "It allows workloads to be distributed across multiple nodes", "It converts SQL to NoSQL", "It removes the requirement for indexes"], a:1, e:"Horizontal scaling (scaling out) adds more servers to a cluster, allowing the system to handle more concurrent traffic."},
+    {q:"What is the primary role of an index in MySQL?", o:["To encrypt rows", "To speed up data retrieval operations", "To compress tables", "To replicate tables"], a:1, e:"Indexes act like a book's index, allowing the database to find data without scanning every single row in a table."},
+    {q:"Which query is most likely to become a slow query?", o:["Query using indexed columns", "Query returning small datasets", "Query scanning millions of rows without indexes", "Query using LIMIT with indexed sorting"], a:2, e:"A 'Full Table Scan' on a large table is the most common cause of slow database performance."},
+    {q:"Which Amazon RDS feature improves database availability during infrastructure failure?", o:["Multi-AZ deployment", "Local caching engine", "Static query optimizer", "Single-threaded storage"], a:0, e:"Multi-AZ (Availability Zone) provides an automatic failover to a standby instance if the primary fails."},
+    {q:"Which statement about cloud databases is generally true?", o:["They always require physical maintenance by users", "They eliminate all forms of administration", "They provide elasticity and managed infrastructure", "They prevent SQL query optimization"], a:2, e:"The hallmark of cloud databases is 'Managed Services' and the ability to scale resources dynamically (Elasticity)."},
+    {q:"Which indexing type is automatically created for a PRIMARY KEY in MySQL?", o:["Clustered-like index", "Bitmap index", "Hash-only index", "Composite-only index"], a:0, e:"MySQL (InnoDB) uses the Primary Key as a clustered index, physically organizing the data on disk based on that key."},
+    {q:"What does the MySQL slow query log primarily record?", o:["Failed authentications", "Queries exceeding a specified execution time", "Admin-only queries", "JOIN operations only"], a:1, e:"The log helps DBAs identify 'bottleneck' queries that are taking too long to finish."},
+    {q:"Which scaling strategy is usually simpler to implement initially?", o:["Horizontal scaling", "Distributed partition scaling", "Vertical scaling", "Federated scaling"], a:2, e:"Vertical scaling is usually as simple as changing an instance type, whereas horizontal scaling often requires architectural changes."},
+    {q:"Which Amazon RDS engine is supported?", o:["MySQL", "MongoDB Community", "Cassandra Standalone", "SQLite Embedded"], a:0, e:"Amazon RDS supports relational engines: MySQL, PostgreSQL, MariaDB, Oracle, and SQL Server."},
+    {q:"What is one disadvantage of vertical scaling?", o:["Infinite scalability", "Limited hardware upgrade capacity", "Elimination of bottlenecks", "Automatic workload distribution"], a:1, e:"There is a physical limit to how much RAM or CPU you can put in a single server (a 'hardware ceiling')."},
+    {q:"Which query clause often benefits greatly from indexing?", o:["WHERE clause", "COMMENT clause", "DELIMITER clause", "TRIGGER clause"], a:0, e:"The WHERE clause filters data; an index allows the engine to jump directly to the relevant rows."},
+    {q:"Which factor commonly causes slow queries?", o:["Optimized indexing", "Small result sets", "Missing indexes on searched columns", "Selective filtering"], a:2, e:"When you search a column that isn't indexed, the database must perform a costly sequential scan of the whole table."},
+    {q:"In cloud environments, elasticity refers to:", o:["Fixed hardware allocation", "Ability to dynamically increase or decrease resources", "Restricting usage to one server", "Preventing load balancing"], a:1, e:"Elasticity is the 'rubber band' effect: adding resources during peak hours and removing them during quiet hours to save cost."},
+    {q:"Which operation is commonly automated in Amazon RDS?", o:["Hardware replacement and backups", "SQL query writing", "Code compilation", "Database schema design"], a:0, e:"Cloud providers handle the 'undifferentiated heavy lifting' like patching, backups, and physical hardware health."},
+    {q:"What is the main goal of query optimization?", o:["Increasing table redundancy", "Reducing execution time and resource usage", "Expanding storage allocation", "Preventing normalization"], a:1, e:"Optimization ensures that queries use the minimum amount of CPU, RAM, and Disk I/O to get the job done."},
+    {q:"Which scenario best fits horizontal scaling?", o:["Upgrading a server from 16GB to 64GB RAM", "Replacing HDD with SSD", "Adding additional database servers behind a load balancer", "Increasing swap memory"], a:2, e:"Adding *more* servers is the definition of horizontal scaling."},
+    {q:"Which Amazon RDS feature helps improve read-heavy workloads?", o:["Read replicas", "Single-AZ mode", "Static schema allocation", "Local transaction locking"], a:0, e:"Read Replicas allow you to offload 'SELECT' traffic from your master database to secondary copies."},
+    {q:"What is the purpose of composite indexing?", o:["To index multiple columns together", "To duplicate databases", "To create backup replicas", "To encrypt logs"], a:0, e:"Composite indexes are useful for queries that filter by multiple columns (e.g., WHERE last_name='Smith' AND first_name='John')."},
+    {q:"Which statement about slow queries is correct?", o:["They always indicate hardware failure", "They are unrelated to indexing", "They may result from inefficient query plans", "They occur only in cloud databases"], a:2, e:"A slow query is often caused by a 'Bad Query Plan' where the optimizer chooses a slow path to the data."},
+    {q:"Which resource is commonly upgraded during vertical scaling?", o:["Normalization rules", "CPU cores and memory", "Network protocols only", "SQL syntax parser"], a:1, e:"Vertical scaling focuses on the 'size' of the individual machine (Compute and RAM)."},
+    {q:"Which statement best describes read replicas?", o:["They replace primary databases", "They distribute read operations across additional instances", "They eliminate replication lag completely", "They automatically rewrite SQL"], a:1, e:"Read replicas scale the 'Read' capacity of your database cluster."},
+    {q:"Which indexing issue can negatively affect write performance?", o:["Excessive indexing", "Missing PRIMARY KEY", "Using LIMIT clauses", "Using normalized schema"], a:0, e:"Every time you INSERT or UPDATE a row, the database must also update all related indexes, which slows down the operation."},
+    {q:"Which storage type generally improves query performance in cloud databases?", o:["Network latency storage", "SSD-based storage", "Tape-based storage", "Sequential archive storage"], a:1, e:"Solid State Drives (SSDs) have much lower latency and higher IOPS than traditional spinning disks."},
+    {q:"What is failover in Amazon RDS?", o:["Automatic switching to a standby after failure", "Manual deletion of replicas", "Compression of logs", "Migration of indexes to cache"], a:0, e:"Failover is the process of the 'Standby' instance taking over as 'Primary' if the first one crashes."},
+    {q:"Which query is likely optimized by an index on the email column?", o:["SELECT * FROM users WHERE email='a@x.com'", "SELECT * FROM users ORDER BY RAND()", "SELECT COUNT(*) FROM users", "SELECT NOW()"], a:0, e:"Lookup queries for specific values benefit most from B-Tree indexes."},
+    {q:"Which cloud benefit reduces upfront infrastructure investment?", o:["Capital expenditure (CapEx) reduction", "Manual hardware procurement", "Static capacity planning", "Local server dependency"], a:0, e:"Cloud uses an 'OpEx' (Operational Expense) model where you pay for what you use monthly rather than buying servers upfront."},
+    {q:"Which command helps analyze query execution plans in MySQL?", o:["EXPLAIN", "DESCRIBE USER", "LOCK STATUS", "TRACE LOG"], a:0, e:"'EXPLAIN' reveals how the MySQL optimizer will join tables and whether it will use available indexes."},
+    {q:"Which situation strongly indicates the need for horizontal scaling?", o:["Occasional memory shortage", "Predictable low-volume workloads", "Traffic exceeding single-server capacity", "Minor cache misses"], a:2, e:"When one server, no matter how powerful, cannot handle the total volume of users, you must scale out (Horizontal)."},
+    {q:"In Amazon RDS Multi-AZ deployment, the standby instance is primarily used for:", o:["Analytical reporting", "Read-only traffic", "Automatic failover", "Replacing backups"], a:2, e:"The Multi-AZ standby is 'Passive' and exists only to take over if the primary fails."},
+    {q:"Which index type is most effective for queries filtering multiple ordered columns?", o:["Single-column", "Composite index", "Full-text", "Spatial"], a:1, e:"Composite indexes maintain an ordered structure of multiple fields together."},
+    {q:"Which query pattern most likely prevents index usage?", o:["Exact-match search", "Range condition on integer", "Applying functions directly on indexed columns", "Filtering selective values"], a:2, e:"Wrapping a column in a function (like WHERE UPPER(name) = 'BOB') prevents the engine from using the raw index."},
+    {q:"What is replication lag?", o:["Delay between primary and replica sync", "Delay during hardware boot", "Delay in index creation", "Delay in query parsing"], a:0, e:"Replication lag is the time it takes for a 'write' on the master to show up on the read replica."},
+    {q:"Which operation generally becomes more difficult with horizontal scaling?", o:["Increasing CPU", "Maintaining transactional consistency", "Expanding RAM", "Configuring local indexes"], a:1, e:"As data spreads across many nodes, ensuring all nodes have the 'current' version of a record (Consistency) becomes a complex engineering task."},
+    {q:"Why can excessive indexing degrade performance?", o:["Indexes eliminate caching", "Index maintenance increases write overhead", "Indexes force full table scans", "Indexes disable logs"], a:1, e:"Each index is a separate data structure that must be written to every time the data changes."},
+    {q:"Which metric is most useful for identifying slow database queries?", o:["CPU temperature", "Query execution duration", "Ethernet checksum", "BIOS version"], a:1, e:"Duration (seconds/milliseconds) is the primary indicator of query health."},
+    {q:"Which Amazon RDS feature supports disaster recovery across regions?", o:["Cross-region snapshot copying", "Local cache eviction", "Temporary query buffering", "Connection pool segmentation"], a:0, e:"By copying snapshots to a different geographical region, you protect data against an entire region going offline."},
+    {q:"What is the primary benefit of partitioning large tables?", o:["Eliminating indexing", "Improving manageability and query efficiency", "Preventing replication", "Removing normalization"], a:1, e:"Partitioning splits one giant table into smaller, more manageable pieces based on a key like 'Date'."},
+    {q:"Which query is least likely to use an index efficiently?", o:["WHERE id=100", "WHERE email='abc@x.com'", "WHERE salary > 50000", "WHERE YEAR(created_at)=2026"], a:3, e:"Performing calculations (YEAR) on the column in the WHERE clause usually stops the index from working."},
+    {q:"Which cloud characteristic supports rapid scaling during traffic spikes?", o:["Elastic provisioning", "Manual procurement", "Fixed infrastructure", "Dedicated offline storage"], a:0, e:"Elasticity is the core value of cloud computing for handling unpredictable load."},
+    {q:"Which issue may arise from poorly designed indexes?", o:["Increased storage consumption", "Reduced logs", "Elimination of backups", "Automatic replication failures"], a:0, e:"Indexes are files; if you have 10 giant indexes on one table, they can take up more disk space than the actual data."},
+    {q:"What does sharding primarily achieve?", o:["Vertical resource expansion", "Distribution of data across multiple database nodes", "Compression of archives", "Encryption of logs"], a:1, e:"Sharding is a horizontal scaling technique that splits rows based on a 'Shard Key' across different servers."},
+    {q:"Which statement about Amazon RDS read replicas is correct?", o:["They replace Multi-AZ failover", "They are designed for scaling read operations", "They eliminate all latency", "They support writes"], a:1, e:"Read replicas are for scale; Multi-AZ is for reliability."},
+    {q:"Which query optimization strategy commonly improves JOIN performance?", o:["Removing all indexes", "Indexing JOIN columns", "Converting tables to flat files", "Increasing transaction isolation"], a:1, e:"Indexing the columns that link tables (Foreign Keys) is critical for join speed."},
+    {q:"Which cloud deployment advantage supports global accessibility?", o:["Distributed infrastructure availability", "Static local storage", "Hardware isolation", "Single-network architecture"], a:0, e:"Cloud providers allow you to deploy databases in London, Tokyo, and New York simultaneously."},
+    {q:"Which statement accurately describes vertical scaling downtime?", o:["It always guarantees zero downtime", "It frequently requires service interruption", "It permanently removes limits", "It automatically distributes workloads"], a:1, e:"Changing a server's size (RAM/CPU) usually requires a restart, leading to a brief window of unavailability."},
+    {q:"Which MySQL tool helps analyze query bottlenecks?", o:["EXPLAIN plan analysis", "Binary firmware debugger", "Network packet assembler", "SSL validator"], a:0, e:"EXPLAIN is the first tool a DBA uses to diagnose a slow query."},
+    {q:"Which workload benefits most from read replicas?", o:["Heavy transactional writes", "Large-scale reporting and analytics reads", "Frequent migrations", "Continuous encryption"], a:1, e:"Reporting queries often scan lots of data and are perfect for offloading to a replica."},
+    {q:"Which factor most directly affects index selectivity?", o:["Number of distinct values", "Number of tables", "Number of snapshots", "Number of sessions"], a:0, e:"Selectivity is a ratio of distinct values to total rows. High selectivity (like a User ID) makes for a great index."},
+    {q:"Which problem commonly occurs when queries retrieve unnecessary columns?", o:["Increased network and memory usage", "Elimination of consistency", "Automatic index corruption", "Engine recompilation"], a:0, e:"Using SELECT * when you only need 'name' wastes bandwidth and memory overhead."},
+    {q:"Which storage engine characteristic improves durability?", o:["Transaction logging mechanisms", "Cache-only persistence", "Volatile memory", "Temporary indexing"], a:0, e:"Logging (Redo/Undo) ensures that if the power goes out, the database can recover the data on next boot."},
+    {q:"Which statement about indexing VARCHAR columns is true?", o:["They may consume significant storage", "They never improve performance", "VARCHAR columns cannot be indexed", "They eliminate replication overhead"], a:0, e:"Indexing long text is expensive; often 'prefix indexing' (indexing just the first 10 chars) is used instead."},
+    {q:"What is the primary goal of query caching?", o:["Replacing normalization", "Storing repeated query results for faster access", "Encrypting records", "Distributing writes"], a:1, e:"Query caching stores the 'Answer' to a query so it doesn't have to be re-calculated if the same question is asked again."},
+    {q:"Which architectural pattern best supports internet-scale applications?", o:["Single monolithic server", "Horizontally distributed systems", "Offline standalone nodes", "Vertically constrained servers"], a:1, e:"Horizontal scaling is the only way to support millions of global users."},
+    {q:"Which issue can occur when indexes are fragmented?", o:["Reduced query efficiency", "Increased SQL syntax errors", "Elimination of sync", "Automatic backup deletion"], a:0, e:"Fragmentation happens when data is deleted/inserted, leaving gaps in the index tree and making it slower to traverse."},
+    {q:"Why are slow queries dangerous in production?", o:["They increase contention and resource exhaustion", "They permanently delete data", "They disable encryption", "They invalidate constraints"], a:0, e:"A slow query can 'lock' a table, causing all other users to wait and potentially crashing the app server."},
+    {q:"Which cloud database feature improves operational automation?", o:["Managed patching and monitoring", "Manual firmware replacement", "Physical rack configuration", "Dedicated BIOS optimization"], a:0, e:"In RDS, AWS takes care of the OS updates and monitoring for you."},
+    {q:"Which statement about horizontal scaling is correct?", o:["It is always simpler", "It distributes workload across multiple systems", "It eliminates consistency challenges", "It prevents replication"], a:1, e:"Horizontal scaling is 'Scale-Out', spreading the burden across a fleet of servers."},
+    {q:"Which scenario strongly justifies database sharding?", o:["Increasing RAM", "Persistent growth beyond single-node limits", "Reducing normalization", "Eliminating retention"], a:1, e:"Sharding is the 'Last Resort' of horizontal scaling for massive datasets."},
+    {q:"Why can low-selectivity indexes perform poorly?", o:["They force replication", "They match too many rows", "They disable JOIN optimization", "They prevent plan generation"], a:1, e:"If an index on 'Gender' returns 50% of the table, the database might decide it's faster just to scan the whole table anyway."},
+    {q:"Which Amazon RDS configuration best improves availability and read scalability?", o:["Single-AZ without replicas", "Multi-AZ with read replicas", "Standalone storage", "Local snapshot only"], a:1, e:"Multi-AZ provides the safety (Availability); Read Replicas provide the Speed (Scalability)."},
+    {q:"Which query pattern most likely causes severe performance degradation?", o:["Indexed equality", "LIMIT clauses", "Wildcard prefix searches like '%value'", "Indexed range scans"], a:2, e:"Searching for something ending with X (%X) is very slow because the index is sorted by the *start* of the word."},
+    {q:"What is the primary consistency challenge in horizontally scaled databases?", o:["Maintaining synchronized data across nodes", "Upgrading RAM", "Configuring local logs", "Increasing SSD throughput"], a:0, e:"When you have 5 masters, keeping them all in agreement about a value is a major challenge."},
+    {q:"Which factor most significantly influences query execution plans?", o:["Network wallpaper", "Index availability and statistics", "BIOS manufacturer", "Power supply wattage"], a:1, e:"The database engine looks at 'Statistics' (how many rows, how many unique values) to decide the best path."},
+    {q:"Which statement about replication lag is most accurate?", o:["It occurs only in synchronous systems", "It may cause replicas to return stale data", "It permanently corrupts consistency", "It affects only backup snapshot generation"], a:1, e:"If you write a row and immediately read it from a replica, you might see the 'old' version if the lag is 2 seconds."},
+    {q:"Which indexing strategy best supports queries filtering and sorting simultaneously?", o:["Composite indexes aligned with both", "Full table scans", "Randomized storage", "Unindexed temporary tables"], a:0, e:"A composite index on (Status, Date) is perfect for WHERE status='A' ORDER BY date."},
+    {q:"Which issue commonly limits vertical scaling effectiveness?", o:["Distributed transaction conflicts", "Hardware capacity ceilings", "Schema fragmentation", "Query parser concurrency"], a:1, e:"Eventually, you cannot buy a bigger CPU; you must move to multiple servers."},
+    {q:"Which optimization most directly reduces unnecessary disk I/O?", o:["Selective indexing and optimized filtering", "Increasing redundancy", "Disabling execution analysis", "Removing caching"], a:0, e:"Disk I/O is reduced by finding data with fewer page reads via indexes."},
+    {q:"Which Amazon RDS feature helps minimize administrative overhead?", o:["Managed maintenance operations", "Manual kernel compilation", "Dedicated rack installation", "Physical network provisioning"], a:0, e:"Managed services automate the 'boring' parts of being a DBA."},
+    {q:"Why are covering indexes beneficial?", o:["They allow queries to retrieve data directly from the index", "They eliminate durability", "They replace replication", "They convert row storage to column"], a:0, e:"A covering index contains all the columns in the SELECT, so the database never even has to touch the actual table."},
+    {q:"Which workload characteristic most benefits from horizontal scaling?", o:["CPU-light applications", "Highly concurrent distributed workloads", "Static reporting with fixed traffic", "Low-volume archival"], a:1, e:"Systems with thousands of users making requests at the same time need distributed power."},
+    {q:"Which statement best describes cloud database elasticity?", o:["Resources remain fixed", "Allocation adjusts dynamically based on demand", "Hardware replacement occurs only in windows", "Replication eliminates scaling"], a:1, e:"Elasticity is the core cloud feature for cost-efficiency and performance."},
+    {q:"Which query optimization mistake commonly leads to table scans?", o:["Proper index utilization", "Selective filtering", "Applying operations that invalidate index usage", "Using plan analysis"], a:2, e:"Mistakes include using !=, NOT, or functions like DATE() on an indexed column."},
+    {q:"Which factor is most critical for effective shard key selection?", o:["Balanced data distribution", "Maximum fragmentation", "Identical engine allocation", "Single-region constraints"], a:0, e:"A bad shard key creates 'Hot Spots' where one server does 99% of the work while others sit idle."},
+    {q:"Which database operation is most negatively impacted by excessive indexes?", o:["INSERT operations", "SELECT COUNT(*)", "Metadata queries", "Cached read operations"], a:0, e:"Writes become slow because every index must be maintained in sync with the table data."},
+    {q:"Which issue may occur during failover in distributed systems?", o:["Temporary service interruption", "Permanent elimination of replication", "Automatic denormalization", "Query parser invalidation"], a:0, e:"When the database switches from primary to standby, there is usually a 30-60 second window where connections might drop."},
+    {q:"Which storage architecture characteristic improves high availability?", o:["Redundant distributed infrastructure", "Single isolated hardware", "Manual snapshots only", "Static standalone compute"], a:0, e:"Redundancy (multiple copies) is the fundamental requirement for HA."},
+    {q:"Which query execution issue is commonly revealed by EXPLAIN?", o:["Full table scans", "BIOS timing conflicts", "Cooling limitations", "Ethernet collisions"], a:0, e:"'type: ALL' in EXPLAIN is the DBA's warning sign that a full table scan is happening."},
+    {q:"Which challenge increases with geographically distributed databases?", o:["Network latency and synchronization delays", "Reduced storage availability", "Elimination of backup automation", "Decreased replication complexity"], a:0, e:"Speed of light limits how fast data can travel from Mumbai to San Francisco."},
+    {q:"Which indexing approach best improves ORDER BY performance?", o:["Matching index order with sorting requirements", "Randomized allocation", "Removing clustered storage", "Disabling statistics"], a:0, e:"If the index is already sorted the way you want to see the data, the database doesn't have to sort it in memory."},
+    {q:"Which operational benefit distinguishes managed cloud databases from on-prem?", o:["Automated maintenance and abstraction", "Elimination of SQL tuning", "Unlimited scaling without cost", "Removal of constraints"], a:0, e:"Managed cloud removes the need for local hardware experts and manual patching."},
+    {q:"Which condition most likely causes lock contention?", o:["Long-running slow transactions", "Indexed selective queries", "Efficient connection pooling", "Normalized schema"], a:0, e:"If Transaction A takes 5 minutes to run, it might block Transaction B, C, and D for those 5 minutes."},
+    {q:"Which database architecture most improves fault tolerance?", o:["Multi-node replicated systems", "Single-server isolated deployments", "Offline archival", "Dedicated single-region processing"], a:0, e:"Replication ensures that if one server dies, your data is safe on others."},
+    {q:"Which metric best indicates indexing efficiency?", o:["Reduced rows scanned", "Increased power utilization", "Higher BIOS allocation", "Expanded packet size"], a:0, e:"The fewer rows the database has to look at to find your answer, the better the index."},
+    {q:"Which challenge is associated with horizontal scaling?", o:["Distributed transaction coordination complexity", "Limited concurrency capacity", "Inability to use replication", "Elimination of network communication"], a:0, e:"Horizontal scaling makes 'Atomic' transactions across multiple servers very difficult."},
+    {q:"Which optimization technique helps reduce slow query frequency?", o:["Query rewriting and proper indexing", "Increasing redundant columns", "Disabling statistics", "Removing isolation"], a:0, e:"The combination of good SQL code and matching indexes is the cure for slow queries."},
+    {q:"Which Amazon RDS capability best supports disaster recovery planning?", o:["Automated snapshots and point-in-time recovery", "Local-only temporary caching", "Static workload allocation", "Query parser replication"], a:0, e:"Snapshots and PITR (Point in Time Recovery) allow you to roll back to the state of the DB before the disaster happened."},
+    {q:"Which architectural principle best supports scalable cloud systems?", o:["Distributed workload balancing with redundancy", "Centralized single-node dependency", "Static non-redundant infrastructure", "Manual hardware sync"], a:0, e:"Scale requires spreading the load and removing single points of failure."}
+];
+
+let cur = 0;
+let score = 0;
+let answers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('opt-list');
+    list.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (answers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === answers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        list.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (answers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Cloud Architect Insight:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').innerText = cur === quizData.length - 1 ? 'Finish Simulation' : 'Next';
+}
+
+function selectOption(idx) {
+    if (answers[cur] !== null) return;
+    answers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showResults();
+    } else {
+        loadQ();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Cloud Database Guru! You are ready for professional-level architecture tasks.";
+    else if(pct >= 70) msg = "Managed Service Associate. You have a solid grasp of RDS and scaling concepts.";
+    else msg = "Replication Delay Detected: Please review Horizontal Scaling and Indexing logic.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

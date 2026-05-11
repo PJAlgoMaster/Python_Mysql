@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backup & Disaster Recovery - 90 MCQ Trainer</title>
+<style>
+    :root {
+        --dr-blue: #00a8ff;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-main: #2d3436;
+    }
+    body { 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 15px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 850px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 25px; 
+        border-radius: 12px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    .header { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 8px; 
+        color: #636e72; 
+        font-size: 0.9rem;
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 8px; 
+        border-radius: 4px; 
+        margin-bottom: 25px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: var(--dr-blue); 
+        width: 0%; 
+        transition: 0.4s ease; 
+    }
+    .q-box h2 { 
+        font-size: 1.2rem; 
+        color: var(--text-main); 
+        line-height: 1.4; 
+        margin-bottom: 20px; 
+    }
+    .opt { 
+        display: block; 
+        padding: 12px 18px; 
+        margin-bottom: 10px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1rem;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--dr-blue); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 20px; 
+        padding: 18px; 
+        border-radius: 8px; 
+        background: #eef2f7; 
+        border-left: 5px solid var(--dr-blue); 
+        display: none; 
+        animation: slideIn 0.3s ease-out;
+        line-height: 1.5;
+        font-size: 0.95rem;
+    }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 30px; 
+        padding-top: 15px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 10px 25px; 
+        border: none; 
+        border-radius: 6px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 0.95rem; 
+        transition: 0.2s; 
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; padding: 40px 0; }
+    .final-score { font-size: 4rem; color: #000037; font-weight: 800; margin: 15px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1/90</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Synchronizing Backup Nodes...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>DR Simulation Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; color: #636e72;"></p>
+        <button class="btn-next" onclick="location.reload()" style="margin-top: 20px;">Restart Drill</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"Which statement correctly differentiates a logical backup from a physical backup?", o:["Logical backup stores objects in SQL form, physical copies actual files.", "Logical backup stores binary pages, physical stores table structures.", "Logical backup always supports point-in-time recovery, physical never.", "Logical copies memory buffers, physical copies privileges only."], a:0, e:"Logical backups (like mysqldump or pg_dump) export data as SQL commands. Physical backups copy the raw data files, redo logs, and control files directly from the disk."},
+    {q:"Which backup type is generally easier to migrate between different database versions?", o:["Physical because file structures are universal", "Logical because exported SQL is more portable", "Physical because it includes memory snapshots", "Logical because it copies OS blocks directly"], a:1, e:"Logical backups are highly portable as they represent data in a generic text/SQL format, making them compatible with different versions or even different hardware architectures."},
+    {q:"During a restore, what is the primary purpose of transaction logs or redo logs?", o:["To compress restored files automatically", "To replicate backup files to another server", "To replay committed transactions after backup creation", "To encrypt corrupted tables during recovery"], a:2, e:"Logs allow the database engine to 'roll forward'—applying all changes that happened between the time of the backup and the moment of the crash."},
+    {q:"Which situation best represents a disaster recovery (DR) scenario?", o:["Restarting a stopped SQL service", "Recovering accidentally deleted rows from one table", "Restoring entire business operations after data center failure", "Optimizing indexes after heavy insert operations"], a:2, e:"Standard recovery handles small errors; Disaster Recovery handles catastrophic, wide-scale infrastructure loss like a data center outage."},
+    {q:"What is the main purpose of taking regular backups in a production database?", o:["To permanently reduce query execution time", "To ensure data can be recovered after failure or corruption", "To avoid normalization in schema design", "To increase network throughput automatically"], a:1, e:"Backups provide the ultimate safety net against data loss from human error, hardware failure, or cyberattacks."},
+    {q:"Which backup contains all selected database data every time it runs?", o:["Incremental backup", "Differential backup", "Full backup", "Snapshot backup"], a:2, e:"A Full Backup is a complete copy of the entire dataset. It is the baseline for all other types of backups."},
+    {q:"Which backup strategy stores only changes made after the previous backup (of any type)?", o:["Full backup", "Mirror backup", "Incremental backup", "Replica backup"], a:2, e:"Incremental backups only save the data that has changed since the last backup (Full or Incremental), saving storage and time."},
+    {q:"Which backup type usually provides the fastest restore process?", o:["Incremental backup only", "Full backup", "Differential chain only", "Log backup only"], a:1, e:"A Full backup is the fastest to restore because you only need one file to get the system back up, rather than stringing together a chain of files."},
+    {q:"What is the primary disadvantage of logical backups for very large databases (VLDB)?", o:["They cannot store table definitions", "They are usually slower for backup and restore", "They do not support indexes", "They prevent transaction logging"], a:1, e:"Because logical backups process data row-by-row into SQL text, they become extremely slow to generate and restore as databases reach the Terabyte scale."},
+    {q:"Which component is MOST critical for point-in-time recovery?", o:["Query cache", "Transaction logs", "Temporary tablespace", "Stored procedures"], a:1, e:"Transaction logs (Redo logs) contain the precise sequence of operations required to restore a database to a specific second in time."},
+    {q:"If a server crashes completely, what should generally be restored first?", o:["User accounts only", "Monitoring dashboards", "Database backup and logs", "Client-side cache files"], a:2, e:"The core data files must be restored first to provide the structure for all subsequent application recovery."},
+    {q:"Which term describes the maximum acceptable amount of data loss measured in time?", o:["SLA", "RTO", "RPO", "ACID"], a:2, e:"Recovery Point Objective (RPO) defines 'How much data can we afford to lose?' (e.g., 15 minutes of work)."},
+    {q:"Which term represents the maximum acceptable downtime after a failure?", o:["RTO", "RAID", "RPO", "OLTP"], a:0, e:"Recovery Time Objective (RTO) defines 'How quickly must we be back online?'"},
+    {q:"Which statement about physical backups is TRUE?", o:["They ignore indexes and metadata", "They usually copy actual database storage structures", "They cannot restore complete databases", "They are independent of database engines"], a:1, e:"Physical backups copy the exact bits and bytes as they exist in the database datafiles and logs."},
+    {q:"Which event MOST likely requires disaster recovery activation?", o:["Slow SELECT query", "Missing database index", "Complete data center outage", "Incorrect SQL formatting"], a:2, e:"DR plans are triggered by 'Total Site Loss' scenarios where the primary infrastructure is no longer usable."},
+    {q:"What is the main benefit of automated backups?", o:["They eliminate hardware failures", "They reduce human error in backup operations", "They replace DR planning entirely", "They remove the need for restore testing"], a:1, e:"Automation ensures backups never 'slip the mind' of an administrator and follow a strictly consistent logic."},
+    {q:"Which backup method consumes the MOST storage space over time?", o:["Incremental-only backups", "Differential-only backups", "Full backups taken frequently", "Log backups only"], a:2, e:"Taking frequent Full backups means storing a massive amount of duplicate data repeatedly."},
+    {q:"Why should backup files be stored separately from the production server?", o:["To improve SQL query parsing", "To avoid simultaneous loss during server failure", "To reduce normalization issues", "To improve index fragmentation"], a:1, e:"If a server's disk dies and your backups are on that same disk, you have lost everything. Storage isolation is mandatory."},
+    {q:"Which action verifies that backups are actually usable?", o:["Restarting the database daily", "Increasing table indexes weekly", "Performing periodic restore tests", "Disabling transaction logs"], a:2, e:"A backup is just a file until you prove it can be restored. Regular 'Fire Drills' or restore tests are essential."},
+    {q:"Which backup approach is BEST for minimizing data loss in critical systems?", o:["Weekly full backup only", "Monthly offline backup only", "Frequent backups combined with transaction logs", "Manual exports performed occasionally"], a:2, e:"Continuous logging combined with frequent backups allows for recovery with near-zero data loss (low RPO)."},
+    {q:"Which failure type usually affects only one storage component?", o:["Regional disaster", "Data center fire", "Disk failure", "Earthquake damage"], a:2, e:"Disk failure is a localized hardware event that can usually be managed via RAID or standard local recovery."},
+    {q:"Which process returns backed-up data into an operational database?", o:["Archiving", "Replication", "Restoration", "Virtualization"], a:2, e:"Restoration is the process of reversing the backup to make the data live and usable again."},
+    {q:"Which backup type is typically smaller immediately after a full backup?", o:["Differential backup", "Incremental backup", "Mirror backup", "Snapshot backup"], a:1, e:"Immediately after a full backup, an incremental backup (changes since last backup) will be smaller than a differential (changes since the full backup)."},
+    {q:"Why are transaction log backups important in production systems?", o:["They replace full backups", "They support detailed recovery with minimal data loss", "They reduce schema complexity", "They eliminate locking issues"], a:1, e:"Log backups allow you to restore to a specific 'transaction ID' or timestamp, providing high granularity."},
+    {q:"What is the PRIMARY goal of disaster recovery planning?", o:["To increase query speed", "To maintain business continuity after major failures", "To normalize every database table", "To prevent all software bugs"], a:1, e:"DR is about the survival of the business as a functioning entity after a catastrophic loss."},
+    {q:"Which storage location is generally BEST for long-term retention?", o:["Same production disk", "Temporary RAM storage", "Secure offsite storage", "Database cache memory"], a:2, e:"Offsite storage (Cloud or physical vault) ensures the data survives even if the entire building is lost."},
+    {q:"Which scenario BEST demonstrates accidental data corruption?", o:["Flood destroys server room", "User executes incorrect UPDATE query", "Internet cable disconnects", "Printer fails during report"], a:1, e:"Logical corruption occurs when valid SQL syntax results in invalid data (e.g., updating everyone's salary to zero)."},
+    {q:"What is the purpose of backup retention policies?", o:["To define how long backups are preserved", "To improve table joins", "To remove indexes during recovery", "To compress transaction logs"], a:0, e:"Retention policies balance the need for historical data against the cost of storage space."},
+    {q:"Which backup operation is generally MOST time-consuming for large databases?", o:["Differential backup", "Incremental backup", "Full backup", "Log truncation"], a:2, e:"Full backups touch every byte of the selected data, making them the heaviest operations."},
+    {q:"In failure handling, what should be checked BEFORE starting recovery?", o:["Social media status", "Root cause and recovery strategy", "Browser cache cleanup", "User password policies"], a:1, e:"You must ensure the environment is stable and you have a clear plan before you start potentially destructive recovery steps."},
+    {q:"A company performs weekly full backups and daily incrementals. Which files are required to restore Thursday?", o:["Thursday incremental only", "Latest full and Thursday incremental", "Latest full plus all incrementals since that full", "All backups ever created"], a:2, e:"Incremental restores are cumulative chains. If Monday's incremental is missing, you cannot restore Tuesday, Wednesday, or Thursday."},
+    {q:"Which statement about differential backups is correct?", o:["They contain changes since last incremental", "They contain changes since last full backup", "They contain only deleted rows", "They overwrite transaction logs"], a:1, e:"Differential backups grow over time as they capture every change that has occurred since the baseline Full backup."},
+    {q:"Which scenario would MOST likely require point-in-time recovery?", o:["Adding a new index", "Recovering from accidental DELETE execution", "Restarting the SQL service", "Updating monitoring software"], a:1, e:"To undo a mistake like an accidental delete, you must restore the state to the exact second before that query was run."},
+    {q:"What is the main risk of relying only on weekly full backups?", o:["High CPU usage", "Significant data loss between backups", "Duplicate primary keys", "Reduced normalization"], a:1, e:"If you only back up on Sunday and crash on Saturday, you lose 6 full days of data."},
+    {q:"Which component is usually restored FIRST in a physical recovery?", o:["Transaction logs", "Database datafiles", "Temporary tablespaces", "Client configuration files"], a:1, e:"You need the 'house' (datafiles) before you can start 'furnishing' it with the latest changes (logs)."},
+    {q:"Why are offsite backups critical in disaster recovery?", o:["They improve JOIN performance", "They protect against site-wide disasters", "They reduce SQL parsing time", "They normalize corrupted tables"], a:1, e:"A fire or flood at the main office makes onsite backups useless. Offsite copies are the only way to recover."},
+    {q:"Which production issue MOST likely requires failover to a standby database?", o:["Minor report formatting issue", "Complete primary server outage", "Incorrect HTML rendering", "Temporary application cache miss"], a:1, e:"Failover is the 'plan B' that kicks in when the primary server is completely dead or unreachable."},
+    {q:"What is the PRIMARY advantage of replication in disaster recovery?", o:["It replaces backups", "It provides another synchronized database copy", "It eliminates storage requirements", "It prevents logical errors"], a:1, e:"Replication (like mirroring or always-on) ensures a second server has a near-real-time copy of the data ready to go."},
+    {q:"Which situation demonstrates a logical corruption instead of physical corruption?", o:["Damaged SSD blocks", "Burned server motherboard", "Incorrect SQL update changing salaries", "Failed RAID controller"], a:2, e:"Physical corruption is hardware damage. Logical corruption is a human/software error resulting in bad data data."},
+    {q:"Why should restore procedures be documented carefully?", o:["To improve table normalization", "To ensure recovery can be executed consistently during emergencies", "To eliminate transaction logging", "To avoid primary key creation"], a:1, e:"During a real disaster, adrenaline and panic are high. Clear documentation prevents mistakes during critical recovery steps."},
+    {q:"Which metric evaluates how quickly systems recover after failure?", o:["RPO", "SLA", "RTO", "DDL"], a:2, e:"RTO = Time. How long are we down?"},
+    {q:"Which backup strategy balances storage savings and simpler restore operations?", o:["Full backup every hour", "Incremental-only backups forever", "Full backup with differential backups", "No backups with replication only"], a:2, e:"Differential backups are simpler to restore than incrementals (only 2 files needed) but take less space than frequent fulls."},
+    {q:"Which event would MOST likely trigger business continuity procedures?", o:["Slow index rebuild", "Enterprise-wide ransomware attack", "Single failed SQL query", "Duplicate data entry"], a:1, e:"Ransomware is a business-stopping event that requires the activation of the full DR and Continuity plan."},
+    {q:"Which backup approach provides the LOWEST recovery time?", o:["Frequent full backups", "Rare incremental backups only", "Monthly logical exports", "Manual CSV downloads"], a:0, e:"Frequent full backups minimize the number of logs that need to be replayed, getting the DB back online faster."},
+    {q:"What is the major disadvantage of incremental restore chains?", o:["They ignore recent transactions", "They require every incremental backup to remain intact", "They cannot restore deleted tables", "They disable transaction logging"], a:1, e:"Incremental chains are fragile. If 'Tuesday' is corrupt, you cannot restore to 'Wednesday' or 'Thursday'."},
+    {q:"During disaster recovery testing, what is MOST important?", o:["Measuring social media traffic", "Verifying systems recover within business requirements", "Reinstalling office applications", "Increasing query complexity"], a:1, e:"Testing is a failure if you recover the data but it takes 48 hours when the business required 4 hours (RTO failure)."},
+    {q:"Which backup is MOST useful for recovering a single dropped table?", o:["Logical backup", "RAID mirror", "Hardware snapshot only", "Cache memory dump"], a:0, e:"Logical backups (SQL scripts) allow you to pick out a single table's 'CREATE' and 'INSERT' statements without restoring the whole DB."},
+    {q:"Which action should generally occur immediately after production DB crash detection?", o:["Delete transaction logs", "Assess failure severity and isolate affected systems", "Restart all employee laptops", "Disable backup schedules permanently"], a:1, e:"Isolating the problem prevents a 'ripple effect' where a corrupted database crashes the application servers or replicates bad data."},
+    {q:"Which recovery method minimizes downtime by maintaining a continuously synchronized standby?", o:["Cold backup recovery", "Manual export recovery", "High availability failover", "CSV import restoration"], a:2, e:"HA (High Availability) is designed for uptime; failover to a standby happens in seconds or minutes."},
+    {q:"Which scenario MOST benefits from snapshot-based backups?", o:["Tiny databases with rare changes", "Rapid rollback requirements in virtualized environments", "Databases without storage devices", "Systems without transaction logs"], a:1, e:"Storage snapshots (like on AWS or VMware) allow you to 'undo' a server change almost instantly."},
+    {q:"Why is backup encryption important?", o:["To increase JOIN efficiency", "To protect sensitive data from unauthorized access", "To eliminate restore operations", "To remove duplicate rows"], a:1, e:"Backups are attractive targets for hackers because they bypass many live-system security controls. Encryption makes stolen backups useless."},
+    {q:"What is the purpose of archive logs in databases?", o:["To permanently replace full backups", "To store historical transaction changes for recovery", "To optimize query execution plans", "To disable write operations"], a:1, e:"Archive logs (or WAL files) are the saved history of every change, which allows for point-in-time recovery beyond just the last few hours."},
+    {q:"Which production environment MOST requires near-zero downtime recovery?", o:["Personal blog database", "Banking transaction system", "Student practice server", "Local testing environment"], a:1, e:"In finance, every second of downtime equals lost revenue and lost trust."},
+    {q:"What is a common reason backup restoration fails?", o:["Excessive normalization", "Corrupted or incomplete backup files", "Proper documentation", "Frequent recovery testing"], a:1, e:"Backups can become corrupted on the disk. Without verifying them (checksums/tests), you won't know until it's too late."},
+    {q:"Which statement about cold backups is TRUE?", o:["Database remains active", "Database is typically offline during backup creation", "Cold backups eliminate logs permanently", "Cold backups support live failover"], a:1, e:"A Cold Backup is a 'consistent' copy taken while the database is shut down (quiesced)."},
+    {q:"Which backup strategy generally has the SHORTEST backup window?", o:["Frequent incremental backups", "Repeated full backups only", "Weekly cold backups only", "Manual export backups"], a:0, e:"Because incrementals only copy small chunks of changed data, they finish the fastest."},
+    {q:"Which step should follow successful restoration?", o:["Ignore monitoring", "Validate database consistency and application functionality", "Delete all previous backups", "Disable logging"], a:1, e:"Just because the DB is 'started' doesn't mean the data is correct. You must verify consistency before letting users back in."},
+    {q:"Which technology protects against single disk failures without immediate downtime?", o:["RAID", "FTP", "DHCP", "SMTP"], a:0, e:"RAID (e.g., RAID 1 or RAID 5) keeps the server running even if one hard drive physically breaks."},
+    {q:"What is the PRIMARY purpose of a standby database?", o:["To replace app servers", "To provide rapid recovery and failover capability", "To store cache only", "To eliminate backups"], a:1, e:"A standby sits ready to take over the 'Primary' role at a moment's notice."},
+    {q:"Which statement BEST describes disaster recovery drills?", o:["They are optional theoretical discussions", "They validate real recovery readiness through testing", "They permanently replace backup systems", "They prevent all cyberattacks"], a:1, e:"Drills uncover the 'unknown unknowns' that would otherwise cause a recovery to fail during a real emergency."},
+    {q:"A DB crashed at 4:30 PM. Full backup at midnight, logs exist until 4:25 PM. What is the outcome?", o:["Recovery until midnight only", "Recovery until 4:30 PM guaranteed", "Recovery until 4:25 PM possible", "Recovery is impossible"], a:2, e:"You can only recover as far as your data exists. The 5-minute gap between the last log and the crash is likely lost forever."},
+    {q:"Which scenario MOST benefits from differential backups over incrementals?", o:["Minimal storage priority", "Environments requiring faster restore", "Systems without full backups", "Systems lacking logs"], a:1, e:"Differentials are faster to restore because you only need the Full and the *most recent* Diff, whereas incrementals require the whole chain."},
+    {q:"Which issue can replication NOT reliably protect against?", o:["Hardware failure", "Site outage", "Logical corruption replicated to replicas", "Primary disk crash"], a:2, e:"Replication is a 'double-edged sword.' If you accidentally delete a table on the Primary, it is instantly deleted on all Replicas too."},
+    {q:"Why is root cause analysis important AFTER restoration?", o:["To avoid future recurrence", "To reduce normalization", "To disable backup schedules", "To eliminate consistency checks"], a:0, e:"You must figure out *why* the crash happened so you can patch the bug or fix the hardware, preventing a second crash."},
+    {q:"Which architecture provides the HIGHEST disaster tolerance?", o:["Single-server local backup", "Multi-region geographically distributed infrastructure", "Local disk snapshots only", "Offline CSV exports only"], a:1, e:"If an earthquake hits Region A, a Multi-Region setup allows Region B to keep the company running."},
+    {q:"Which failure scenario is MOST difficult to detect immediately?", o:["Total power outage", "Physical disk destruction", "Silent logical data corruption", "Server room flooding"], a:2, e:"Silent corruption (bit rot) can hide in your data for months, potentially getting backed up and overwriting your only 'good' copies."},
+    {q:"Why should backups be immutable in ransomware-prone environments?", o:["To increase query speed", "To prevent attackers from modifying/deleting backups", "To simplify normalization", "To disable log shipping"], a:1, e:"Ransomware often targets backups first. Immutable (WORM) storage prevents hackers from deleting your safety net."},
+    {q:"Which recovery method usually offers the LOWEST RPO?", o:["Weekly tape backup", "Monthly logical export", "Continuous transaction log shipping", "Manual CSV snapshots"], a:2, e:"Log shipping sends data almost as fast as it is written, meaning you only lose seconds of data if a crash occurs."},
+    {q:"What is the greatest operational risk of never testing backups?", o:["Excessive index usage", "Discovering backup corruption only during a real disaster", "Increased JOIN complexity", "Duplicate foreign keys"], a:1, e:"The worst time to find out your backup system is broken is when the production database is already dead."},
+    {q:"Which recovery step is MOST critical before reconnecting applications?", o:["Deleting old indexes", "Validating transactional consistency", "Compressing OS logs", "Updating employee passwords"], a:1, e:"You must ensure the database isn't in a 'half-baked' state that would cause the application to crash or corrupt data further."},
+    {q:"Which DR strategy focuses on almost continuous availability?", o:["Cold site only", "Active-active architecture", "Manual nightly exports", "Offline archival"], a:1, e:"Active-active means two sites are both running the application simultaneously; if one dies, the other already has the traffic."},
+    {q:"Why are logical backups insufficient alone for large enterprises?", o:["They cannot store rows", "Restore operations take excessively long", "They prevent transaction rollback", "They disable failover systems"], a:1, e:"Restoring 5TB of data via SQL 'INSERT' statements could take days, which exceeds almost any business RTO."},
+    {q:"Which medium is MOST vulnerable to environmental disasters when stored onsite?", o:["Cloud storage", "Geographically replicated archive", "Local tape library", "Remote backup repository"], a:2, e:"If the server room floods, the tape library sitting next to the server floods too."},
+    {q:"In HA environments, what is the purpose of automatic failover?", o:["To normalize tables", "To switch services to standby without manual intervention", "To disable replication", "To compress logs"], a:1, e:"Failover removes the human factor, allowing systems to recover at 3:00 AM without waiting for an admin to wake up."},
+    {q:"Which scenario requires complete Disaster Recovery instead of standard restoration?", o:["Deleted record", "Corrupted index", "Entire cloud region outage", "Failed SQL query"], a:2, e:"A regional outage is a total infrastructure loss that requires activating a distant secondary site."},
+    {q:"Why are backup checksums important?", o:["Improve JOINs", "They help detect backup corruption", "Reduce schema complexity", "Prevent primary key duplication"], a:1, e:"A checksum is a 'digital fingerprint' of the file; if the fingerprint changes, you know the file is damaged."},
+    {q:"Which backup sequence provides the FASTEST restore?", o:["Full + latest differential", "Full + all incrementals", "Incrementals only", "Differentials only without full"], a:0, e:"Restoring 2 files (Full + Diff) is always faster than restoring 7 files (Full + 6 Incrementals)."},
+    {q:"What is the MOST important reason for multiple backup generations?", o:["Increase query optimization", "To recover from unnoticed historical corruption", "To reduce foreign keys", "To disable redundancy"], a:1, e:"If you discover data was corrupted 3 days ago, your 'latest' backup is also corrupted. You need a backup from 4 days ago."},
+    {q:"Which disaster recovery metric is MOST business-oriented?", o:["Buffer cache ratio", "Query execution plan cost", "Recovery Time Objective (RTO)", "Index fragmentation"], a:2, e:"Managers don't care about cache ratios; they care about how many hours the store is closed (RTO)."},
+    {q:"Which environment MOST benefits from synchronous replication?", o:["Non-critical archive", "Real-time financial systems", "Local testing", "Static reporting"], a:1, e:"Synchronous replication ensures that a transaction is not 'complete' until it is safe on both servers, preventing any data loss."},
+    {q:"What is the primary drawback of synchronous replication?", o:["Increased latency during writes", "Elimination of consistency", "Inability to recover", "Absence of redundancy"], a:0, e:"Because the Primary has to wait for the Secondary to say 'I got it!', every save operation takes slightly longer."},
+    {q:"Which strategy balances recovery speed and storage efficiency in enterprise?", o:["Full backup every minute", "Full backup plus periodic differential and log backups", "Incremental backups without fulls", "Monthly logical exports only"], a:1, e:"This is the industry-standard 'Grandfather-Father-Son' style rotation that provides speed, safety, and efficiency."},
+    {q:"Which situation indicates poor disaster recovery preparedness?", o:["Documented procedures", "Periodic drills", "Single administrator knowing recovery steps", "Offsite encrypted backups"], a:2, e:"If only one person knows how to fix the system and they are on vacation or unreachable during a disaster, the plan fails. This is called a 'Bus Factor' risk."},
+    {q:"Why should affected systems sometimes be isolated immediately?", o:["To prevent spread of corruption or cyberattacks", "To increase CPU", "To reduce indexing", "To improve report formatting"], a:0, e:"Isolating a compromised server prevents ransomware from moving laterally to other databases or backups."},
+    {q:"Which database recovery objective focuses specifically on minimizing lost transactions?", o:["RTO", "SLA", "RPO", "RAID"], a:2, e:"RPO = Data. How many minutes of transactions can we lose?"},
+    {q:"Which statement explains why backups alone are insufficient for full DR?", o:["Backups cannot store schemas", "DR also includes infrastructure, apps, and network restoration", "Backups corrupt logs", "Backups eliminate redundancy"], a:1, e:"You can have the data (backup), but if you have no servers, no network, and no power, you can't run your business. DR is the 'Total Package'."},
+    {q:"Which scenario represents the MOST severe production failure?", o:["Missing index", "Corrupted cache", "Simultaneous database and backup compromise", "Incorrect query syntax"], a:2, e:"If a hacker deletes your database AND your backups, recovery becomes nearly impossible. This is a terminal failure."},
+    {q:"Why should DR plans define communication procedures clearly?", o:["Normalize schemas", "Coordinate teams efficiently during emergencies", "Optimize logs", "Reduce relationships"], a:1, e:"In a crisis, people need to know exactly who is in charge, who talks to customers, and who is doing the technical work."},
+    {q:"Which practice MOST improves confidence in DR readiness?", o:["Ignoring minor incidents", "Periodic full-scale recovery simulations", "Using only local backups", "Disabling alerts"], a:1, e:"Confidence comes from practice. If you've successfully simulated a data center loss, you know you can handle the real thing."},
+    {q:"If asked 'What happens if the production DB crashes?', which is MOST complete?", o:["Restart and continue", "Restore backups only if users complain", "Assess, activate DR, restore backups/logs, validate, failover, and monitor", "Delete files and recreate manually"], a:2, e:"A professional recovery is a structured process: Identify the damage, follow the plan, verify the results, and watch for stability."}
+];
+
+let cur = 0;
+let score = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const container = document.getElementById('opt-list');
+    container.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (userAnswers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === userAnswers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        container.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (userAnswers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Architect Analysis:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('prev-btn').disabled = cur === 0;
+    document.getElementById('next-btn').innerText = cur === quizData.length - 1 ? 'Finish Simulation' : 'Next';
+}
+
+function selectOption(idx) {
+    if (userAnswers[cur] !== null) return;
+    userAnswers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showSummary();
+    } else {
+        loadQ();
+    }
+}
+
+function showSummary() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Disaster Recovery Master! You have a professional grasp of database availability and protection.";
+    else if(pct >= 70) msg = "Qualified Systems Admin. You understand RPO/RTO and core backup strategies.";
+    else msg = "Site Failure: Review the differences between Full, Differential, and Incremental restore chains.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

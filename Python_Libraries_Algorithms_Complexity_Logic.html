@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algorithm & Complexity Mastery - 150 MCQ Trainer</title>
+<style>
+    :root {
+        --algo-blue: #00a8ff;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-dark: #2d3436;
+    }
+    body { 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 20px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 850px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 30px; 
+        border-radius: 15px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    .header { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 10px; 
+        color: #636e72; 
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 10px; 
+        border-radius: 5px; 
+        margin-bottom: 30px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: var(--algo-blue); 
+        width: 0%; 
+        transition: 0.4s ease-in-out; 
+    }
+    .q-box h2 { 
+        font-size: 1.3rem; 
+        color: var(--text-dark); 
+        line-height: 1.5; 
+        margin-bottom: 25px; 
+    }
+    .opt { 
+        display: block; 
+        padding: 15px 20px; 
+        margin-bottom: 12px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 10px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1.05rem;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--algo-blue); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 40px; 
+        padding-top: 20px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 12px 32px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 1rem; 
+        transition: 0.3s; 
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; }
+    .final-score { font-size: 4.5rem; color: #000037; font-weight: 800; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1/150</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Loading Computational Logic...</h2>
+            <div id="opt-list"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Analysis Phase Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; margin-bottom: 30px; color: #636e72;"></p>
+        <button class="btn-next" onclick="location.reload()">Restart Simulation</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"Which library is used for hashing in Python?", o:["datetime", "hashlib", "socket", "math"], a:1},
+    {q:"Which method converts a hash object into hexadecimal format?", o:["digest()", "encode()", "hexdigest()", "tostring()"], a:2},
+    {q:"Which library handles date and time in Python?", o:["hashlib", "shodan", "datetime", "os"], a:2},
+    {q:"Which searching algorithm requires sorted data?", o:["Linear Search", "DFS", "Binary Search", "BFS"], a:2},
+    {q:"Which sorting algorithm swaps adjacent elements repeatedly?", o:["Merge Sort", "Quick Sort", "Bubble Sort", "Heap Sort"], a:2},
+    {q:"Worst-case complexity of Bubble Sort?", o:["O(log n)", "O(n)", "O(n²)", "O(1)"], a:2},
+    {q:"Which algorithm uses Divide & Conquer?", o:["Bubble Sort", "Merge Sort", "Linear Search", "Selection Sort"], a:1},
+    {q:"Which complexity is logarithmic?", o:["O(n²)", "O(log n)", "O(n)", "O(2ⁿ)"], a:1},
+    {q:"Which problem commonly uses XOR operation?", o:["Merge Intervals", "Product Except Self", "Single Number Problem", "DFS"], a:2},
+    {q:"Which data structure is best for Longest Consecutive Sequence?", o:["Queue", "Stack", "Set", "Tuple"], a:2},
+    {q:"Which library is commonly used in cybersecurity reconnaissance?", o:["hashlib", "shodan", "datetime", "random"], a:1},
+    {q:"Which algorithm finds GCD efficiently?", o:["BFS", "DFS", "Euclidean Algorithm", "Heapify"], a:2},
+    {q:"Which notation represents worst-case complexity?", o:["Theta", "Omega", "Big-O", "Lambda"], a:2},
+    {q:"Which notation represents lower bound?", o:["Big-O", "Theta", "Omega", "Sigma"], a:2},
+    {q:"Which notation represents tight bound?", o:["Big-O", "Theta", "Omega", "Alpha"], a:1},
+    {q:"Which algorithm partitions array around pivot?", o:["Merge Sort", "Bubble Sort", "Quick Sort", "Insertion Sort"], a:2},
+    {q:"Which algorithm repeatedly selects minimum element?", o:["Bubble Sort", "Merge Sort", "Selection Sort", "Heap Sort"], a:2},
+    {q:"Which complexity is constant time?", o:["O(n²)", "O(n)", "O(log n)", "O(1)"], a:3},
+    {q:"Which complexity grows fastest?", o:["O(log n)", "O(n)", "O(n log n)", "O(n²)"], a:3},
+    {q:"Which library contains md5() function?", o:["hashlib", "datetime", "socket", "os"], a:0},
+    {q:"Which sorting algorithm is stable?", o:["Quick Sort", "Merge Sort", "Heap Sort", "Selection Sort"], a:1},
+    {q:"Which algorithm repeatedly halves search space?", o:["Bubble Sort", "Binary Search", "DFS", "Linear Search"], a:1},
+    {q:"Which problem uses prefix and suffix products?", o:["Merge Intervals", "Product Except Self", "Binary Search", "GCD"], a:1},
+    {q:"Which algorithm checks elements sequentially?", o:["Binary Search", "DFS", "Linear Search", "BFS"], a:2},
+    {q:"Which complexity is linear?", o:["O(log n)", "O(n)", "O(1)", "O(n²)"], a:1},
+    {q:"Which sorting algorithm guarantees O(n log n)?", o:["Bubble Sort", "Merge Sort", "Selection Sort", "Insertion Sort"], a:1},
+    {q:"Which problem requires interval overlap logic?", o:["Fibonacci", "Merge Intervals", "GCD", "Prime Numbers"], a:1},
+    {q:"Which library is used for timestamps?", o:["hashlib", "datetime", "shodan", "random"], a:1},
+    {q:"Which algorithm uses recursion heavily?", o:["Merge Sort", "Bubble Sort", "Selection Sort", "Linear Search"], a:0},
+    {q:"Which complexity is exponential?", o:["O(log n)", "O(n²)", "O(2ⁿ)", "O(n)"], a:2},
+    {q:"Which algorithm uses memoization?", o:["Bubble Sort", "Dynamic Programming", "DFS", "Selection Sort"], a:1},
+    {q:"Which sorting algorithm is easiest to implement?", o:["Heap Sort", "Bubble Sort", "Merge Sort", "Quick Sort"], a:1},
+    {q:"Which algorithm repeatedly compares adjacent elements?", o:["Merge Sort", "Heap Sort", "Bubble Sort", "Quick Sort"], a:2},
+    {q:"Which complexity is quadratic?", o:["O(log n)", "O(n²)", "O(n)", "O(1)"], a:1},
+    {q:"Which algorithm recursively merges sorted halves?", o:["Bubble Sort", "Merge Sort", "Heap Sort", "Selection Sort"], a:1},
+    {q:"Which problem heavily uses hashing?", o:["Longest Consecutive Sequence", "Bubble Sort", "DFS", "Quick Sort"], a:0},
+    {q:"Which complexity is best for large datasets?", o:["O(2ⁿ)", "O(n²)", "O(log n)", "O(n³)"], a:2},
+    {q:"Which library produces SHA256 hashes?", o:["hashlib", "shodan", "datetime", "socket"], a:0},
+    {q:"Which algorithm recursively partitions data?", o:["Bubble Sort", "Merge Sort", "Quick Sort", "Counting Sort"], a:2},
+    {q:"Which algorithm is divide-and-conquer based?", o:["Merge Sort", "Bubble Sort", "Linear Search", "BFS"], a:0},
+    {q:"Which complexity is sublinear?", o:["O(log n)", "O(n²)", "O(n)", "O(n log n)"], a:0},
+    {q:"Which algorithm repeatedly pushes maximum element to end?", o:["Bubble Sort", "Merge Sort", "Heap Sort", "Quick Sort"], a:0},
+    {q:"Which problem uses greedy interval merging?", o:["Merge Intervals", "Fibonacci", "Prime Numbers", "GCD"], a:0},
+    {q:"Which complexity is considered scalable?", o:["O(log n)", "O(n²)", "O(2ⁿ)", "O(n³)"], a:0},
+    {q:"Which algorithm is unstable by default?", o:["Merge Sort", "Bubble Sort", "Quick Sort", "Insertion Sort"], a:2},
+    {q:"Which problem commonly appears in coding interviews?", o:["Product Except Self", "Merge Intervals", "Longest Consecutive Sequence", "All of these"], a:3},
+    {q:"Which concept avoids repeated computation?", o:["Dynamic Programming", "DFS", "Bubble Sort", "Selection Sort"], a:0},
+    {q:"Which algorithm uses overlapping subproblems?", o:["Dynamic Programming", "Bubble Sort", "Heap Sort", "Binary Search"], a:0},
+    {q:"Which complexity grows slower than linear?", o:["O(log n)", "O(n²)", "O(n)", "O(n log n)"], a:0},
+    {q:"Which topic is MOST important in interviews?", o:["Time Complexity", "Comments", "Formatting", "Variable Names"], a:0},
+    {q:"Average complexity of Quick Sort?", o:["O(n²)", "O(n log n)", "O(log n)", "O(1)"], a:1},
+    {q:"Worst-case complexity of Quick Sort?", o:["O(n²)", "O(log n)", "O(n)", "O(1)"], a:0},
+    {q:"Which sorting algorithm uses extra memory heavily?", o:["Merge Sort", "Bubble Sort", "Selection Sort", "Heap Sort"], a:0},
+    {q:"Which algorithm is cache-friendly?", o:["Quick Sort", "Merge Sort", "Bubble Sort", "Selection Sort"], a:0},
+    {q:"Which complexity is impractical for huge recursion trees?", o:["O(log n)", "O(n²)", "O(2ⁿ)", "O(n)"], a:2},
+    {q:"Which algorithm performs best on nearly sorted arrays?", o:["Insertion Sort", "Bubble Sort", "Selection Sort", "Heap Sort"], a:0},
+    {q:"Which algorithm is NOT divide-and-conquer?", o:["Bubble Sort", "Merge Sort", "Quick Sort", "Binary Search"], a:0},
+    {q:"Which algorithm repeatedly chooses pivot element?", o:["Quick Sort", "Bubble Sort", "Merge Sort", "Heap Sort"], a:0},
+    {q:"Which complexity is polynomial?", o:["O(2ⁿ)", "O(n²)", "O(log n)", "O(1)"], a:1},
+    {q:"Which library is related to secure password hashing?", o:["hashlib", "shodan", "datetime", "random"], a:0},
+    {q:"Which algorithm repeatedly partitions subarrays?", o:["Bubble Sort", "Merge Sort", "Quick Sort", "Counting Sort"], a:2},
+    {q:"Which algorithm is stable and recursive?", o:["Merge Sort", "Quick Sort", "Heap Sort", "Selection Sort"], a:0},
+    {q:"Which complexity is linearithmic?", o:["O(log n)", "O(n²)", "O(n log n)", "O(n)"], a:2},
+    {q:"Which problem uses set membership repeatedly?", o:["Longest Consecutive Sequence", "Bubble Sort", "Merge Sort", "DFS"], a:0},
+    {q:"Which algorithm recursively sorts subarrays?", o:["Quick Sort", "Bubble Sort", "Selection Sort", "Linear Search"], a:0},
+    {q:"Which concept stores previous results?", o:["Memoization", "Heapify", "DFS", "Swapping"], a:0},
+    {q:"Which complexity is usually acceptable for large inputs?", o:["O(log n)", "O(n²)", "O(2ⁿ)", "O(n³)"], a:0},
+    {q:"Which algorithm uses merge operation after recursion?", o:["Merge Sort", "Bubble Sort", "Heap Sort", "Quick Sort"], a:0},
+    {q:"Which algorithm repeatedly selects smallest element?", o:["Quick Sort", "Bubble Sort", "Selection Sort", "Merge Sort"], a:2},
+    {q:"Which problem combines sorting and greedy logic?", o:["Merge Intervals", "Fibonacci", "Prime Numbers", "Binary Search"], a:0},
+    {q:"Which library is useful in penetration testing reconnaissance?", o:["shodan", "hashlib", "datetime", "math"], a:0},
+    {q:"Which complexity is better than O(n²)?", o:["O(n³)", "O(2ⁿ)", "O(n log n)", "O(n⁴)"], a:2},
+    {q:"Which algorithm is generally fastest on average?", o:["Quick Sort", "Bubble Sort", "Selection Sort", "Insertion Sort"], a:0},
+    {q:"Which problem uses XOR elimination logic?", o:["Single Number", "Product Except Self", "Merge Intervals", "Fibonacci"], a:0},
+    {q:"Which complexity represents exact asymptotic growth?", o:["Big-O", "Theta", "Omega", "Sigma"], a:1},
+    {q:"Which algorithm is best for linked lists?", o:["Merge Sort", "Quick Sort", "Bubble Sort", "Heap Sort"], a:0},
+    {q:"Which concept is central to DP optimization?", o:["Overlapping Subproblems", "Adjacent Swapping", "Pivot Selection", "Heapify"], a:0},
+    {q:"Which algorithm uses recursive divide-and-conquer?", o:["Merge Sort", "Quick Sort", "Both A and B", "Bubble Sort"], a:2},
+    {q:"Which problem uses prefix optimization heavily?", o:["Product Except Self", "Merge Intervals", "GCD", "Prime Numbers"], a:0},
+    {q:"Which algorithm repeatedly swaps neighboring elements?", o:["Bubble Sort", "Merge Sort", "Heap Sort", "Quick Sort"], a:0},
+    {q:"Which complexity is usually worst practically?", o:["O(log n)", "O(n²)", "O(2ⁿ)", "O(n)"], a:2},
+    {q:"Which library can search internet-connected devices?", o:["shodan", "hashlib", "datetime", "os"], a:0},
+    {q:"Which problem requires overlap detection?", o:["Merge Intervals", "Fibonacci", "GCD", "DFS"], a:0},
+    {q:"Which algorithm repeatedly compares and swaps?", o:["Bubble Sort", "Merge Sort", "Quick Sort", "Heap Sort"], a:0},
+    {q:"Which complexity is fastest theoretically?", o:["O(1)", "O(log n)", "O(n)", "O(n²)"], a:0},
+    {q:"Which algorithm recursively divides array into halves?", o:["Merge Sort", "Bubble Sort", "Selection Sort", "Linear Search"], a:0},
+    {q:"Which problem commonly uses hash-based optimization?", o:["Longest Consecutive Sequence", "Bubble Sort", "Quick Sort", "BFS"], a:0},
+    {q:"Which complexity grows slower than quadratic?", o:["O(n log n)", "O(n²)", "O(2ⁿ)", "O(n³)"], a:0},
+    {q:"Which algorithm may degrade badly with poor pivot selection?", o:["Merge Sort", "Quick Sort", "Bubble Sort", "Heap Sort"], a:1},
+    {q:"Which concept reduces recomputation?", o:["Dynamic Programming", "Bubble Sort", "DFS", "Linear Search"], a:0},
+    {q:"Which algorithm guarantees stable ordering?", o:["Merge Sort", "Quick Sort", "Heap Sort", "Selection Sort"], a:0},
+    {q:"Which library retrieves current datetime?", o:["hashlib", "datetime", "shodan", "socket"], a:1},
+    {q:"Which complexity notation measures lower bound?", o:["Big-O", "Theta", "Omega", "Lambda"], a:2},
+    {q:"Which problem heavily tests array manipulation?", o:["Product Except Self", "GCD", "Prime Numbers", "DFS"], a:0},
+    {q:"Which algorithm uses auxiliary arrays?", o:["Merge Sort", "Bubble Sort", "Selection Sort", "Insertion Sort"], a:0},
+    {q:"Which complexity is ideal for scalable systems?", o:["O(log n)", "O(n²)", "O(2ⁿ)", "O(n³)"], a:0},
+    {q:"Which algorithm performs recursive merging?", o:["Merge Sort", "Bubble Sort", "Heap Sort", "Counting Sort"], a:0},
+    {q:"Which problem uses greedy merging?", o:["Merge Intervals", "Fibonacci", "Binary Search", "GCD"], a:0},
+    {q:"Which topic is repeatedly asked in interviews?", o:["Complexity Analysis", "Product Except Self", "Merge Intervals", "All of these"], a:3},
+    {q:"Which algorithm repeatedly halves problem size?", o:["Binary Search", "Bubble Sort", "DFS", "Selection Sort"], a:0},
+    {q:"Optimal complexity for Product Except Self?", o:["O(n²)", "O(n log n)", "O(n)", "O(1)"], a:2},
+    {q:"Which sorting algorithm is unstable by default?", o:["Merge Sort", "Bubble Sort", "Quick Sort", "Insertion Sort"], a:2},
+    {q:"Which complexity grows slowest?", o:["O(n²)", "O(n log n)", "O(log n)", "O(n)"], a:2},
+    {q:"Which algorithm uses recursive partitioning?", o:["Quick Sort", "Bubble Sort", "Selection Sort", "Linear Search"], a:0},
+    {q:"Which problem uses interval scheduling logic?", o:["Merge Intervals", "Fibonacci", "GCD", "Prime Numbers"], a:0},
+    {q:"Which concept is MOST important in optimization?", o:["Time Complexity", "Formatting", "Comments", "Variable Names"], a:0},
+    {q:"Which library creates irreversible hashes?", o:["hashlib", "datetime", "shodan", "socket"], a:0},
+    {q:"Which algorithm performs recursive divide-and-conquer splitting?", o:["Merge Sort", "Bubble Sort", "Selection Sort", "BFS"], a:0},
+    {q:"Which problem uses XOR cancellation?", o:["Single Number", "Product Except Self", "Merge Intervals", "Binary Search"], a:0},
+    {q:"Which complexity is commonly unacceptable?", o:["O(log n)", "O(n²)", "O(2ⁿ)", "O(n)"], a:2},
+    {q:"Which algorithm recursively merges sorted segments?", o:["Merge Sort", "Quick Sort", "Bubble Sort", "Heap Sort"], a:0},
+    {q:"Which algorithm may require additional memory allocation?", o:["Merge Sort", "Bubble Sort", "Selection Sort", "Insertion Sort"], a:0},
+    {q:"Which library is associated with internet intelligence gathering?", o:["shodan", "hashlib", "datetime", "random"], a:0},
+    {q:"Which complexity is called linearithmic?", o:["O(log n)", "O(n log n)", "O(n²)", "O(2ⁿ)"], a:1},
+    {q:"Which problem commonly appears in FAANG interviews?", o:["Product Except Self", "Merge Intervals", "Longest Consecutive Sequence", "All of these"], a:3},
+    {q:"Which concept avoids repeated recursive calls?", o:["Memoization", "DFS", "Swapping", "Heapify"], a:0},
+    {q:"Which algorithm is best average-case sorter?", o:["Quick Sort", "Bubble Sort", "Selection Sort", "Insertion Sort"], a:0},
+    {q:"Which problem uses sequence detection with hashing?", o:["Longest Consecutive Sequence", "Merge Intervals", "Fibonacci", "Binary Search"], a:0},
+    {q:"Which complexity notation gives exact growth?", o:["Big-O", "Theta", "Omega", "Delta"], a:1},
+    {q:"Which algorithm repeatedly pushes largest element toward end?", o:["Bubble Sort", "Merge Sort", "Heap Sort", "Quick Sort"], a:0},
+    {q:"Which library provides SHA512 hashing?", o:["hashlib", "datetime", "shodan", "os"], a:0},
+    {q:"Which complexity is sublinear?", o:["O(log n)", "O(n)", "O(n²)", "O(n³)"], a:0},
+    {q:"Which algorithm recursively sorts partitions?", o:["Quick Sort", "Bubble Sort", "Selection Sort", "Linear Search"], a:0},
+    {q:"Which problem requires overlap merging after sorting?", o:["Merge Intervals", "GCD", "Fibonacci", "DFS"], a:0},
+    {q:"Which concept stores previously solved states?", o:["Dynamic Programming", "Bubble Sort", "Heapify", "Binary Search"], a:0},
+    {q:"Which algorithm is naturally stable?", o:["Merge Sort", "Quick Sort", "Heap Sort", "Selection Sort"], a:0},
+    {q:"Which complexity grows fastest asymptotically?", o:["O(log n)", "O(n²)", "O(2ⁿ)", "O(n)"], a:2},
+    {q:"Which problem heavily uses prefix multiplication?", o:["Product Except Self", "Merge Intervals", "Binary Search", "Prime Numbers"], a:0},
+    {q:"Which algorithm is NOT stable?", o:["Merge Sort", "Bubble Sort", "Insertion Sort", "Quick Sort"], a:3},
+    {q:"Which complexity is best for search optimization?", o:["O(log n)", "O(n²)", "O(2ⁿ)", "O(n³)"], a:0},
+    {q:"Which algorithm repeatedly chooses pivot and partitions?", o:["Quick Sort", "Merge Sort", "Bubble Sort", "Heap Sort"], a:0},
+    {q:"Which problem is solved using Euclidean reduction?", o:["GCD", "Merge Intervals", "Product Except Self", "Binary Search"], a:0},
+    {q:"Which complexity is polynomial-time?", o:["O(n²)", "O(2ⁿ)", "O(n!)", "O(3ⁿ)"], a:0},
+    {q:"Which algorithm recursively divides into equal halves?", o:["Merge Sort", "Bubble Sort", "Selection Sort", "DFS"], a:0},
+    {q:"Which topic is MOST repeated in coding interviews?", o:["Time Complexity", "Merge Intervals", "Product Except Self", "All of these"], a:3},
+    {q:"Which library retrieves current system date?", o:["datetime", "hashlib", "shodan", "math"], a:0},
+    {q:"Which complexity is preferred for scalable algorithms?", o:["O(log n)", "O(n²)", "O(2ⁿ)", "O(n³)"], a:0},
+    {q:"Which problem commonly uses set lookup optimization?", o:["Longest Consecutive Sequence", "Bubble Sort", "Merge Sort", "BFS"], a:0},
+    {q:"Which algorithm performs merge operation after recursion?", o:["Merge Sort", "Bubble Sort", "Heap Sort", "Selection Sort"], a:0},
+    {q:"Which complexity grows slower than quadratic?", o:["O(n log n)", "O(n²)", "O(2ⁿ)", "O(n³)"], a:0},
+    {q:"Which algorithm is divide-and-conquer plus stable?", o:["Merge Sort", "Quick Sort", "Bubble Sort", "Heap Sort"], a:0},
+    {q:"Which library is useful in penetration testing enumeration?", o:["shodan", "hashlib", "datetime", "os"], a:0},
+    {q:"Which problem uses XOR elimination technique?", o:["Single Number", "Merge Intervals", "Product Except Self", "Fibonacci"], a:0},
+    {q:"Which complexity becomes infeasible rapidly?", o:["O(log n)", "O(n²)", "O(2ⁿ)", "O(n)"], a:2},
+    {q:"Which algorithm is fastest average-case comparison sorter?", o:["Quick Sort", "Bubble Sort", "Selection Sort", "Insertion Sort"], a:0},
+    {q:"Which complexity is considered optimal for searching?", o:["O(log n)", "O(n²)", "O(n³)", "O(2ⁿ)"], a:0},
+    {q:"Which algorithm recursively partitions and sorts?", o:["Quick Sort", "Bubble Sort", "Heap Sort", "Linear Search"], a:0},
+    {q:"Which concept is central to DP memoization?", o:["Overlapping Subproblems", "Pivot Selection", "Swapping", "Heapify"], a:0},
+    {q:"Which algorithm combines sorted recursive halves?", o:["Merge Sort", "Bubble Sort", "Quick Sort", "Heap Sort"], a:0},
+    {q:"Which topic is MOST critical in algorithm interviews?", o:["Time Complexity Analysis", "Comments", "Variable Names", "Formatting"], a:0}
+];
+
+let cur = 0;
+let score = 0;
+let answers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('opt-list');
+    list.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (answers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === answers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        list.appendChild(div);
+    });
+
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').innerText = cur === quizData.length - 1 ? 'Finish Simulation' : 'Next';
+}
+
+function selectOption(idx) {
+    if (answers[cur] !== null) return;
+    answers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showResults();
+    } else {
+        loadQ();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Optimization Master! You have a comprehensive understanding of algorithms and complexity.";
+    else if(pct >= 70) msg = "Algorithm Professional. You have a strong grasp of sorting, searching, and theoretical bounds.";
+    else msg = "Simulation Warning: Review Big-O notation and Divide-and-Conquer strategies to improve performance.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

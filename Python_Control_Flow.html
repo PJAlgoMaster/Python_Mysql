@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Loops & Conditions Mastery - 60 MCQ Trainer</title>
+<style>
+    :root {
+        --py-yellow: #ffde57;
+        --py-blue: #4584b6;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-dark: #2d3436;
+    }
+    body { 
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 20px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 850px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 30px; 
+        border-radius: 15px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    .header { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 10px; 
+        color: #636e72; 
+        font-family: sans-serif;
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 10px; 
+        border-radius: 5px; 
+        margin-bottom: 30px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: linear-gradient(90deg, var(--py-blue), var(--py-yellow)); 
+        width: 0%; 
+        transition: 0.4s ease-in-out; 
+    }
+    .q-box h2 { 
+        font-size: 1.1rem; 
+        color: var(--text-dark); 
+        line-height: 1.6; 
+        margin-bottom: 25px; 
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 5px solid var(--py-blue);
+        white-space: pre-wrap;
+    }
+    .opt { 
+        display: block; 
+        padding: 15px 20px; 
+        margin-bottom: 12px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 10px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1rem;
+        font-family: sans-serif;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--py-blue); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; 
+        padding: 20px; 
+        border-radius: 10px; 
+        background: #fffdf2; 
+        border-left: 6px solid var(--py-yellow); 
+        display: none; 
+        animation: slideUp 0.4s ease;
+        line-height: 1.6;
+        font-family: sans-serif;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 40px; 
+        padding-top: 20px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 12px 32px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 1rem; 
+        transition: 0.3s; 
+        font-family: sans-serif;
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; font-family: sans-serif; }
+    .final-score { font-size: 4.5rem; color: #000037; font-weight: 800; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1/60</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Parsing Script...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Execution Flow Finished!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; margin-bottom: 30px; color: #636e72;"></p>
+        <button class="btn-next" onclick="location.reload()">Re-Run Interpreter</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"What will be the output of the following code?\n\nfor i in range(3):\n    print(i)", o:["1, 2, 3", "0, 1, 2", "0, 1, 2, 3", "1, 2"], a:1, e:"range(3) generates values starting from 0 up to (but not including) 3. So it produces 0, 1, 2."},
+    {q:"What will be the output?\n\ni = 1\nwhile i <= 3:\n    print(i)\n    i += 1", o:["1, 2, 3", "0, 1, 2", "1, 2, 3, 4", "Infinite loop"], a:0, e:"The loop starts at 1, prints it, increments i, and repeats until i becomes 4, making the condition false."},
+    {q:"What is the output?\n\nnum = 7\nif num % 2 == 0:\n    print('Even')\nelse:\n    print('Odd')", o:["Even", "Odd", "7", "Error"], a:1, e:"7 divided by 2 has a remainder of 1 (7 % 2 == 1). Therefore, the 'if' condition is False and the 'else' block executes."},
+    {q:"What does range(5) produce?", o:["1, 2, 3, 4, 5", "0, 1, 2, 3, 4", "0, 1, 2, 3, 4, 5", "1, 2, 3, 4"], a:1, e:"In Python, range(n) defaults to starting at 0 and stops exactly at n-1."},
+    {q:"What will be printed?\n\nfor i in range(2, 6):\n    print(i)", o:["2, 3, 4, 5", "2, 3, 4, 5, 6", "1, 2, 3, 4, 5", "3, 4, 5"], a:0, e:"The range(start, stop) function starts at 'start' and ends at 'stop - 1'."},
+    {q:"What is the output?\n\nfor i in range(1, 6, 2):\n    print(i)", o:["1, 2, 3, 4, 5", "1, 3, 5", "2, 4", "1, 3"], a:1, e:"The third argument in range(1, 6, 2) is the step. It starts at 1, adds 2 to get 3, adds 2 to get 5, and then stops as 7 is >= 6."},
+    {q:"What happens here?\n\ni = 0\nwhile i < 3:\n    print(i)", o:["Prints 0, 1, 2", "Infinite loop", "Syntax error", "Prints only 0"], a:1, e:"Since 'i' is never updated inside the loop, the condition '0 < 3' always remains True, causing an infinite loop."},
+    {q:"Which keyword skips the current iteration and moves to the next one?", o:["break", "stop", "continue", "pass"], a:2, e:"'continue' sends the control back to the start of the loop for the next iteration, skipping any code below it."},
+    {q:"Which keyword terminates the loop immediately?", o:["continue", "stop", "break", "pass"], a:2, e:"'break' exits the loop entirely, regardless of the loop's condition status."},
+    {q:"What is the output?\n\nfor i in range(3):\n    if i == 1:\n        continue\n    print(i)", o:["0, 1, 2", "1, 2", "0, 2", "0, 1"], a:2, e:"When i is 1, the 'continue' statement triggers, skipping the print(i) for that specific iteration. 0 and 2 are printed normally."},
+    {q:"What is the output?\n\nfor i in range(5):\n    if i == 3:\n        break\n    print(i)", o:["0, 1, 2", "0, 1, 2, 3", "1, 2, 3", "0, 1"], a:0, e:"The loop prints 0, 1, and 2. When i reaches 3, the 'break' executes and the loop ends immediately."},
+    {q:"Which statement is true about 'pass'?", o:["Stops the loop", "Skips the iteration", "Does nothing (placeholder)", "Restarts the loop"], a:2, e:"'pass' is a null operation. It is used when a statement is required syntactically but you don't want any command or code to execute."},
+    {q:"What is the output?\n\nx = 10\nif x > 5: print('A')\nif x > 8: print('B')", o:["A", "B", "A and B", "No output"], a:2, e:"These are two separate 'if' statements. Since 10 > 5 and 10 > 8 are both True, both 'A' and 'B' are printed."},
+    {q:"What will be printed?\n\nif True:\n    print('Python')\nelse:\n    print('Java')", o:["Python", "Java", "Both", "Error"], a:0, e:"The condition is explicitly 'True', so the first block always executes."},
+    {q:"What is the output?\n\nfor i in range(1):\n    print('Hi')", o:["No output", "Hi", "Hi Hi", "Error"], a:1, e:"range(1) contains only the value 0, so the loop executes exactly once."},
+    {q:"Which loop is best when the exact number of iterations is known?", o:["while", "for", "do-while", "nested"], a:1, e:"'for' loops are designed to iterate over a specific sequence or range of a known length."},
+    {q:"What is the output?\n\ni = 5\nwhile i > 0:\n    print(i)\n    i -= 2", o:["5, 4, 3, 2, 1", "5, 3, 1", "5, 2", "4, 2"], a:1, e:"The loop prints 5, then i becomes 3. It prints 3, then i becomes 1. It prints 1, then i becomes -1, stopping the loop."},
+    {q:"What is the output?\n\nif 0:\n    print('A')\nelse:\n    print('B')", o:["A", "B", "0", "Error"], a:1, e:"In Python, 0 is considered 'Falsy'. Therefore, the 'else' block executes."},
+    {q:"What is the output?\n\nfor i in 'ABC':\n    print(i)", o:["ABC", "A B C", "A, B, C (on separate lines)", "Error"], a:2, e:"A string is an iterable in Python. The loop visits each character one by one."},
+    {q:"Which operator checks for equality?", o:["=", "==", "===", ":="], a:1, e:"'=' is for assignment, while '==' is the comparison operator for equality."},
+    {q:"What is the output?\n\nfor i in range(1, 5):\n    if i % 2 == 0:\n        print(i)", o:["1, 3", "2, 4", "1, 2, 3, 4", "2"], a:1, e:"The range is 1, 2, 3, 4. The condition 'i % 2 == 0' checks if a number is even. Only 2 and 4 satisfy this."},
+    {q:"What is the output?\n\nx = 5\nif x > 2 and x < 10:\n    print('Yes')", o:["Yes", "No", "Error", "Nothing"], a:0, e:"Both '5 > 2' and '5 < 10' are True. With the 'and' operator, the whole condition becomes True."},
+    {q:"What is the output?\n\nfor i in range(3):\n    for j in range(2):\n        print(i, j)", o:["3 pairs", "6 pairs", "2 pairs", "5 pairs"], a:1, e:"The outer loop runs 3 times, and for each of those, the inner loop runs 2 times. Total iterations = 3 * 2 = 6."},
+    {q:"What is the output?\n\ni = 0\nwhile i < 5:\n    i += 1\n    if i == 3:\n        break\nprint(i)", o:["2", "3", "4", "5"], a:1, e:"The loop starts at 0, i becomes 1, then 2, then 3. At 3, the break triggers. The final print(i) is outside the loop and prints the current value of i (3)."},
+    {q:"What is the output?\n\nfor i in range(3):\n    pass\nprint('Done')", o:["Done", "pass", "Error", "No output"], a:0, e:"'pass' does nothing. The loop finishes its 3 iterations and then 'Done' is printed."},
+    {q:"What will be printed?\n\nx = 15\nif x > 10:\n    if x < 20:\n        print('Inside')", o:["Inside", "Outside", "15", "Error"], a:0, e:"This is a nested if. Since 15 > 10 is True AND 15 < 20 is True, 'Inside' is printed."},
+    {q:"What is the output?\n\nfor i in range(5):\n    if i == 2:\n        continue\n    print(i)", o:["0, 1, 2, 3, 4", "0, 1, 3, 4", "2, 3, 4", "0, 1"], a:1, e:"The iteration where i is 2 is skipped by 'continue', while 0, 1, 3, and 4 are printed."},
+    {q:"What is the output?\n\nfor i in range(2):\n    print('*' * 3)", o:["*** and ***", "* ** ***", "******", "***"], a:0, e:"The string '*' multiplied by 3 is '***'. The loop runs twice, printing it on two separate lines."},
+    {q:"What is the output?\n\nx = 0\nif x:\n    print('A')\nelse:\n    print('B')", o:["A", "B", "0", "Error"], a:1, e:"Since x is 0 (Falsy), the 'if' fails and 'B' is printed."},
+    {q:"Which loop may never execute if its initial condition is False?", o:["for", "while", "Both", "Neither"], a:2, e:"Both 'for' (if the sequence is empty) and 'while' (if the condition is false) check the entry criteria before the first iteration."},
+    {q:"What is the output?\n\nfor i in range(1, 4):\n    print(i, end=' ')", o:["1 2 3", "123", "1, 2, 3", "0 1 2"], a:0, e:"end=' ' replaces the default newline character with a space, so values are printed on the same line."},
+    {q:"What is the output?\n\ni = 1\nwhile i < 4:\n    print(i)\n    i += 1\nelse:\n    print('Done')", o:["1, 2, 3, Done", "1, 2, 3", "Done", "Infinite loop"], a:0, e:"The 'else' block in a loop executes when the loop finishes its iterations normally (i.e., without hitting a 'break')."},
+    {q:"What is the output?\n\nfor i in range(3):\n    if i == 1:\n        break\nelse:\n    print('Loop')", o:["Loop", "No output", "Error", "1"], a:1, e:"The 'else' block of a loop is skipped if the loop was terminated by a 'break' statement."},
+    {q:"What is the output?\n\nx = 5\nif x > 10:\n    print('A')\nelif x > 3:\n    print('B')\nelse:\n    print('C')", o:["A", "B", "C", "Error"], a:1, e:"The first condition is False, but the second (elif) is True, so 'B' is printed and the 'else' is skipped."},
+    {q:"Which statement creates an infinite loop?", o:["while True: pass", "for i in range(5): pass", "while False: pass", "for i in []: pass"], a:0, e:"'while True' is the standard idiom for a loop that will run forever unless a 'break' is encountered."},
+    {q:"What is the output?\n\nfor i in range(2):\n    for j in range(2):\n        print(i + j)", o:["0, 1, 1, 2", "1, 2, 3", "0, 1, 2", "2, 2"], a:0, e:"Iterations: (0+0)=0, (0+1)=1, (1+0)=1, (1+1)=2."},
+    {q:"What is the output?\n\nif not False:\n    print('Yes')", o:["Yes", "No", "False", "Error"], a:0, e:"'not False' evaluates to 'True', so the condition is satisfied."},
+    {q:"What is the output?\n\nx = 10\nif x > 5 or x < 3:\n    print('Valid')", o:["Valid", "Invalid", "Error", "Nothing"], a:0, e:"The 'or' operator requires only one side to be True. Since 10 > 5 is True, the whole condition is True."},
+    {q:"What is the output?\n\nfor i in range(3):\n    print(i)\n    continue\n    print('A')", o:["0, 1, 2", "0 A 1 A 2 A", "A A A", "Error"], a:0, e:"The 'continue' statement skips the print('A') command which is placed below it in the loop body."},
+    {q:"Which condition syntax is valid in Python?", o:["if x = 5:", "if x == 5:", "if x === 5:", "if x := 5:"], a:1, e:"'==' is the standard comparison operator. ':=' is an assignment expression (Walrus operator) but '==' is the standard for checking equality in an 'if'."},
+    {q:"What is the output?\n\nfor i in range(3):\n    for j in range(3):\n        if j == 1:\n            break\n        print(i, j)", o:["0 0, 1 0, 2 0", "0 0, 0 1, 1 0, 1 1, 2 0, 2 1", "0 1, 1 1, 2 1", "Infinite"], a:0, e:"The inner loop breaks as soon as j is 1. Thus, only j=0 is printed for every outer loop iteration."},
+    {q:"What is the output?\n\nx = [1, 2, 3]\nfor i in x:\n    x.append(i)\n    if len(x) > 5: break\nprint(len(x))", o:["3", "4", "5", "6"], a:3, e:"The loop starts with len=3. Iteration 1: append, len=4. Iteration 2: append, len=5. Iteration 3: append, len=6, then breaks. Total len=6."},
+    {q:"What is the output?\n\ni = 0\nwhile i < 3:\n    i += 1\nelse:\n    print(i)", o:["0", "2", "3", "4"], a:2, e:"The loop completes normally when i reaches 3. The 'else' block then prints the current value of i (3)."},
+    {q:"What is the output?\n\nfor i in range(2):\n    for j in range(2):\n        continue\n        print(i, j)", o:["4 outputs", "2 outputs", "No output", "Error"], a:2, e:"The 'continue' inside the inner loop skips the print() every single time it runs."},
+    {q:"What is the output?\n\nx = 5\nif x > 2:\n    pass\nprint('Done')", o:["Done", "pass", "Error", "Nothing"], a:0, e:"The 'pass' keyword acts as a placeholder and has no behavioral effect on the script execution."},
+    {q:"What pattern is printed?\n\nfor i in range(1, 4):\n    for j in range(i):\n        print('*', end='')\n    print()", o:["*\n**\n***", "***\n**\n*", "*\n*\n*", "******"], a:0, e:"For i=1, 1 star. For i=2, 2 stars. For i=3, 3 stars. This creates a right-angled triangle."},
+    {q:"What is the output?\n\nx = 10\nif x < 5: print('A')\nelif x < 15: print('B')\nelif x < 20: print('C')", o:["A", "B", "C", "Error"], a:1, e:"In an if-elif-else chain, only the *first* True block executes. Since 10 < 15 is True, 'B' prints and the next 'elif' is ignored."},
+    {q:"What is the output?\n\nfor i in range(5):\n    if i == 2:\n        pass\n    print(i)", o:["0, 1, 3, 4", "0, 1, 2, 3, 4", "2", "Error"], a:1, e:"'pass' does not skip the rest of the code (unlike continue). It just lets the script continue to the print statement."},
+    {q:"What is the output?\n\ni = 5\nwhile i:\n    print(i)\n    i -= 1", o:["5, 4, 3, 2, 1", "5, 4, 3, 2, 1, 0", "1, 2, 3, 4, 5", "Infinite"], a:0, e:"In Python, an integer 'i' is True as long as it is not 0. Once i hits 0, the while condition becomes False."},
+    {q:"What is the output?\n\nfor i in range(3):\n    print(i)\nelse:\n    print('End')", o:["0, 1, 2, End", "0, 1, 2", "End", "Error"], a:0, e:"The loop completes its full range normally, so the 'else' block executes right after."},
+    {q:"What is the output?\n\nfor i in range(3):\n    if i == 1: continue\n    elif i == 2: break\n    print(i)", o:["0", "0, 1", "0, 2", "1"], a:0, e:"i=0: prints 0. i=1: continue (skips print). i=2: break (ends loop immediately). Only 0 is printed."},
+    {q:"What is the output?\n\nx = True\ny = False\nif x and not y:\n    print('Yes')", o:["Yes", "No", "True", "Error"], a:0, e:"'not y' is True. 'True and True' is True. Condition satisfied."},
+    {q:"What is the output?\n\nfor i in range(2):\n    for j in range(2):\n        print(i * j)", o:["0, 0, 0, 1", "1, 2, 3", "0, 1, 2", "1, 1, 1, 1"], a:0, e:"Results: (0*0)=0, (0*1)=0, (1*0)=0, (1*1)=1."},
+    {q:"What is the output?\n\nif '':\n    print('A')\nelse:\n    print('B')", o:["A", "B", "''", "Error"], a:1, e:"An empty string is evaluated as False in Python boolean context."},
+    {q:"What is the output?\n\nfor i in range(3):\n    print(i)\n    if i == 1:\n        break\nelse:\n    print('Loop')", o:["0, 1", "0, 1, Loop", "0, 1, 2", "Loop"], a:0, e:"The 'else' block is bypassed because the loop was forcibly terminated by 'break'."},
+    {q:"What will be printed?\n\nx = 5\nif x > 2:\n    if x > 4:\n        if x > 6:\n            print('A')\n        else:\n            print('B')", o:["A", "B", "5", "Error"], a:1, e:"5 > 2 (True), 5 > 4 (True), 5 > 6 (False). Thus, it enters the 'else' corresponding to the innermost 'if', printing 'B'."},
+    {q:"What is the output?\n\nfor i in range(-2, 2):\n    print(i)", o:["-2, -1, 0, 1", "-2, -1, 0, 1, 2", "-1, 0, 1", "0, 1, 2"], a:0, e:"Starts at -2 and stops before 2. Values: -2, -1, 0, 1."},
+    {q:"What is the output?\n\ni = 0\nwhile i < 5:\n    i += 1\n    if i == 3: continue\n    print(i)", o:["1, 2, 4, 5", "1, 2, 3, 4, 5", "3", "1, 2"], a:0, e:"The iteration where i is 3 is skipped by continue; other values 1, 2, 4, 5 are printed."},
+    {q:"How many lines are printed?\n\nfor i in range(2):\n    for j in range(2):\n        for k in range(2):\n            print(i, j, k)", o:["6", "8", "4", "2"], a:1, e:"This is 2 * 2 * 2 iterations. Total lines = 8."},
+    {q:"What is the output?\n\nx = None\nif x:\n    print('A')\nelse:\n    print('B')", o:["A", "B", "None", "Error"], a:1, e:"'None' is a Falsy value in Python. The 'else' block is triggered."}
+];
+
+let cur = 0;
+let score = 0;
+let answers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const container = document.getElementById('opt-list');
+    container.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (answers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === answers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        container.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (answers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Traceback Insight:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').innerText = cur === quizData.length - 1 ? 'Finish Simulation' : 'Next';
+}
+
+function selectOption(idx) {
+    if (answers[cur] !== null) return;
+    answers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showSummary();
+    } else {
+        loadQ();
+    }
+}
+
+function showSummary() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Logic Master! You understand Python's control flow perfectly.";
+    else if(pct >= 70) msg = "Good Developer. You have a solid grasp of loops and branching.";
+    else msg = "Indentation Error: Review loop logic and the difference between break/continue.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Dictionaries Mastery - 60 MCQ Trainer</title>
+<style>
+    :root {
+        --py-blue: #3776ab;
+        --py-yellow: #ffde57;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-dark: #2d3436;
+    }
+    body { 
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 20px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 850px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 30px; 
+        border-radius: 15px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    .header { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 10px; 
+        color: #636e72; 
+        font-family: sans-serif;
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 10px; 
+        border-radius: 5px; 
+        margin-bottom: 30px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: linear-gradient(90deg, var(--py-blue), var(--py-yellow)); 
+        width: 0%; 
+        transition: 0.4s ease-in-out; 
+    }
+    .q-box h2 { 
+        font-size: 1.15rem; 
+        color: var(--text-dark); 
+        line-height: 1.6; 
+        margin-bottom: 25px; 
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 5px solid var(--py-blue);
+        white-space: pre-wrap;
+    }
+    .opt { 
+        display: block; 
+        padding: 15px 20px; 
+        margin-bottom: 12px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 10px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1.05rem;
+        font-family: sans-serif;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--py-blue); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; 
+        padding: 20px; 
+        border-radius: 10px; 
+        background: #fffdf2; 
+        border-left: 6px solid var(--py-yellow); 
+        display: none; 
+        animation: slideUp 0.4s ease;
+        line-height: 1.6;
+        font-family: sans-serif;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 40px; 
+        padding-top: 20px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 12px 32px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 1rem; 
+        transition: 0.3s; 
+        font-family: sans-serif;
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; font-family: sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1/60</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Loading Dictionary Logic...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Dictionary Mastery Complete!</h1>
+        <div style="font-size: 4.5rem; color: #000037; font-weight: 800; margin: 20px 0;" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; margin-bottom: 30px; color: #636e72;"></p>
+        <button class="btn-next" onclick="location.reload()">Restart Script</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"What will be the output of the following code?\n\nstudent = {\n    'name': 'Abhi',\n    'age': 22\n}\nprint(student['name'])", o:["age", "name", "Abhi", "22"], a:2, e:"Accessing a dictionary via student['name'] returns the value associated with that key, which is 'Abhi'."},
+    {q:"Which statement correctly creates an empty dictionary?", o:["d = []", "d = {}", "d = ()", "d = set()"], a:1, e:"Curly braces {} are used to define a dictionary. Note that [] is for lists and () is for tuples."},
+    {q:"What will be the output?\n\ndata = {'x': 10, 'y': 20}\nprint(len(data))", o:["10", "20", "1", "2"], a:3, e:"The len() function returns the number of key-value pairs in the dictionary."},
+    {q:"Which operation inserts a new key into a dictionary?", o:["d.append('a')", "d.add('a')", "d['a'] = 100", "d.insert('a',100)"], a:2, e:"Dictionaries don't have append/add. Direct assignment d['key'] = value creates the key if it doesn't exist."},
+    {q:"What will be printed?\n\nd = {'a': 5}\nd['a'] = 10\nprint(d)", o:["{'a': 5}", "{'a': 10}", "{'a': 15}", "Error"], a:1, e:"Dictionary keys must be unique. Assigning a new value to an existing key overwrites the old value."},
+    {q:"Which method removes a specific key from a dictionary and returns its value?", o:["remove()", "delete()", "pop()", "discard()"], a:2, e:"pop(key) removes the key-value pair and returns the value to the caller."},
+    {q:"What will happen here?\n\nd = {'a': 1}\nprint(d['b'])", o:["None", "0", "KeyError", "ValueError"], a:2, e:"Accessing a non-existent key using square brackets raises a KeyError."},
+    {q:"Which method safely accesses a key without generating an error if the key is missing?", o:["find()", "search()", "index()", "get()"], a:3, e:"get() returns None (or a specified default) instead of crashing if the key is absent."},
+    {q:"What will be the output?\n\nd = {'x': 5}\nprint(d.get('y'))", o:["y", "0", "None", "Error"], a:2, e:"Since 'y' is missing, get() returns Python's default None value."},
+    {q:"Which loop correctly traverses dictionary keys?", o:["for i in d:", "for i in range(d):", "for i in len(d):", "for i in keys(d):"], a:0, e:"Iterating directly over a dictionary (for x in d) defaults to iterating over its keys."},
+    {q:"What will be the output?\n\nd = {'a': 1, 'b': 2}\nfor i in d:\n    print(i)", o:["1 2", "a b", "a:1 b:2", "Error"], a:1, e:"As established, the default iterator for a dict provides the keys: 'a' and then 'b'."},
+    {q:"Which method returns a view object of all keys in a dictionary?", o:["values()", "items()", "keys()", "fetch()"], a:2, e:"The keys() method provides a dynamic view of all keys in the dictionary."},
+    {q:"What does the values() method return?", o:["Only keys", "Only values", "Key-value pairs", "Index positions"], a:1, e:"values() returns a view object containing only the values of the dictionary."},
+    {q:"Which method returns key-value pairs as tuples?", o:["keys()", "values()", "pairs()", "items()"], a:3, e:"items() returns a view of (key, value) tuples, useful for unpacking in loops."},
+    {q:"What will be printed?\n\nd = {'a': 1, 'b': 2}\nprint('a' in d)", o:["False", "True", "None", "Error"], a:1, e:"The 'in' operator checks if a key exists within the dictionary."},
+    {q:"What will happen?\n\nd = {'x': 1}\ndel d['x']\nprint(d)", o:["{'x':1}", "{}", "None", "Error"], a:1, e:"The 'del' keyword removes the item associated with that key. The dictionary becomes empty."},
+    {q:"Which datatype stores data in key-value format?", o:["List", "Tuple", "Dictionary", "Set"], a:2, e:"Dictionaries are Python's implementation of an associative array or hash map."},
+    {q:"What is the output?\n\nd = {'a': 10}\nprint(type(d))", o:["list", "tuple", "dict", "set"], a:2, e:"The internal class name for a dictionary is 'dict'."},
+    {q:"Which statement is TRUE about dictionary keys?", o:["Keys may repeat", "Keys must be unique", "Keys must be integers only", "Keys must be strings only"], a:1, e:"While values can repeat, keys must be unique to allow the hash map to function correctly."},
+    {q:"What happens with duplicate keys in a literal?\n\nd = {'a': 1, 'a': 5}", o:["Error", "{'a':1}", "{'a':5}", "{}"], a:2, e:"If duplicate keys are provided in a literal, the last one seen by the interpreter wins."},
+    {q:"What will be the output?\n\nd = {'a': 1}\nd.update({'b': 2})\nprint(d)", o:["{'a':1}", "{'b':2}", "{'a':1,'b':2}", "Error"], a:2, e:"update() merges the provided dictionary into the current one."},
+    {q:"Which method removes all items from a dictionary?", o:["delete()", "remove()", "clear()", "empty()"], a:2, e:"clear() empties the dictionary in-place."},
+    {q:"What will be the output?\n\nd = {'x': 1}\nprint(d.get('y', 100))", o:["None", "y", "100", "Error"], a:2, e:"The second argument to get() is the default value returned if the key is not found."},
+    {q:"What will this code print?\n\nd = {'a': 1, 'b': 2}\nfor k, v in d.items():\n    print(k, v)", o:["Keys only", "Values only", "Key-value pairs", "Error"], a:2, e:"Using items() allows you to iterate and unpack both the key and value simultaneously."},
+    {q:"Which function creates a shallow copy of a dictionary?", o:["replicate()", "copy()", "clone()", "duplicate()"], a:1, e:"d.copy() creates a new dictionary containing the same references as the original."},
+    {q:"What is the output?\n\nd = {'a': 1}\ne = d.copy()\ne['a'] = 5\nprint(d['a'])", o:["1", "5", "None", "Error"], a:0, e:"Since 'e' is a copy, modifying its top-level keys does not affect the original dictionary 'd'."},
+    {q:"Which method removes and returns the last inserted key-value pair?", o:["popitem()", "removeitem()", "deleteitem()", "discarditem()"], a:0, e:"In modern Python, popitem() follows LIFO (Last-In, First-Out) order."},
+    {q:"What will happen?\n\nd = {}\nd[1] = 'A'\nd[1.0] = 'B'\nprint(d)", o:["{1:'A',1.0:'B'}", "{1:'B'}", "{1.0:'A'}", "Error"], a:1, e:"Because 1 == 1.0 and they have the same hash, Python treats them as the same key. The second assignment overwrites the first."},
+    {q:"Which types are valid as dictionary keys?", o:["Lists only", "Tuples only", "Immutable (Hashable) types", "Mutable types"], a:2, e:"Keys must be hashable. Typically, this means they must be immutable (strings, numbers, or tuples of immutables)."},
+    {q:"What will be the output?\n\nd = {(1,2): 'A'}\nprint(d[(1,2)])", o:["A", "(1,2)", "Error", "None"], a:0, e:"A tuple is immutable and hashable, making it a perfectly valid key."},
+    {q:"Which statement about dictionary ordering is TRUE in Python 3.7+?", o:["Unordered", "Maintains insertion order", "Sorts automatically", "Reverses automatically"], a:1, e:"As of Python 3.7, dictionaries are officially guaranteed to remember the order in which items were inserted."},
+    {q:"What is the output?\n\nd = {'a':1}\nprint(d.setdefault('b', 2))", o:["a", "b", "1", "2"], a:3, e:"setdefault() returns the value if the key exists; otherwise, it inserts the key with the default value and returns that value."},
+    {q:"What will be the final dictionary?\n\nd = {'a':1}\nd.setdefault('a', 5)\nprint(d)", o:["{'a':5}", "{'a':1}", "{}", "Error"], a:1, e:"Since 'a' already exists, setdefault does nothing to the dictionary and just returns the existing value (1)."},
+    {q:"What does 'nested dictionary' mean?", o:["Dict inside tuple", "Dict inside list", "Dict inside dict", "Dict inside set"], a:2, e:"A nested dictionary is simply a dictionary where one or more values are themselves dictionaries."},
+    {q:"What is the output?\n\nd = {'student': {'name': 'Raj'}}\nprint(d['student']['name'])", o:["student", "Raj", "name", "Error"], a:1, e:"We first access the 'student' dict, then the 'name' key within it."},
+    {q:"Which operation modifies a dictionary value?", o:["d.add()", "d.update()", "d.modify()", "d.change()"], a:1, e:"update() can be used to overwrite existing values with those from another dictionary or iterable."},
+    {q:"What is returned by the pop() method?", o:["Key", "Value", "Tuple", "Dictionary"], a:1, e:"pop(key) returns the value that was associated with that key before removal."},
+    {q:"Which statement is FALSE?", o:["Keys are unique", "Dicts are mutable", "Values can repeat", "Keys can be lists"], a:3, e:"Lists are mutable and therefore unhashable. They cannot be used as keys."},
+    {q:"What is the output?\n\nd = {'a':1}\nprint(bool(d))", o:["False", "None", "True", "Error"], a:2, e:"In a boolean context, non-empty containers evaluate to True."},
+    {q:"What is the output?\n\nd = {}\nprint(bool(d))", o:["True", "False", "None", "Error"], a:1, e:"An empty dictionary evaluates to False."},
+    {q:"What will be the output?\n\nd = {'a': [1,2]}\ne = d.copy()\ne['a'].append(3)\nprint(d)", o:["{'a':[1,2]}", "{'a':[1,2,3]}", "Error", "{}"], a:1, e:"Because copy() is shallow, both 'd' and 'e' share a reference to the same list object. Appending to the list in 'e' reflects in 'd'."},
+    {q:"What is the output?\n\nd = dict([(1,'A'), (2,'B')])\nprint(d)", o:["{1:'A',2:'B'}", "[(1,'A'),(2,'B')]", "Error", "{}"], a:0, e:"The dict constructor can accept a list of key-value tuples."},
+    {q:"What will happen?\n\nd = {[1,2]: 'A'}", o:["Valid dict", "KeyError", "TypeError", "ValueError"], a:2, e:"This raises 'TypeError: unhashable type: list'."},
+    {q:"What is the output?\n\nd = {'a':1}\nprint(d.pop('a'))", o:["a", "1", "None", "Error"], a:1, e:"pop('a') removes the entry and returns the value 1."},
+    {q:"Which comprehension correctly creates a dictionary?", o:["{x:x*x for x in range(3)}", "[x:x*x for x in range(3)]", "(x:x*x for x in range(3))", "{x,x*x for x in range(3)}"], a:0, e:"Dictionary comprehensions use {} with the key:value syntax."},
+    {q:"What is the output?\n\nd = {x:x*x for x in range(3)}\nprint(d)", o:["{0:0,1:1,2:4}", "[0,1,4]", "(0,1,4)", "Error"], a:0, e:"The comprehension iterates 0, 1, 2 and squares them as values."},
+    {q:"What will happen?\n\nd = {'a':1}\ndel d['b']", o:["None", "KeyError", "ValueError", "False"], a:1, e:"Trying to delete a key that doesn't exist via 'del' raises a KeyError."},
+    {q:"What is the output?\n\nd = dict(a=1, b=2)\nprint(d)", o:["{a=1,b=2}", "{'a':1,'b':2}", "[(a,1),(b,2)]", "Error"], a:1, e:"When using keyword arguments in dict(), the keywords become string keys."},
+    {q:"Which operation merges two dictionaries in-place?", o:["+", "append()", "update()", "insert()"], a:2, e:"update() is the standard way to merge one dictionary into another."},
+    {q:"What is the output?\n\na = {'x':1}\nb = {'y':2}\na.update(b)\nprint(a)", o:["{'x':1}", "{'y':2}", "{'x':1,'y':2}", "Error"], a:2, e:"Dictionary 'a' now contains its original data plus everything from 'b'."},
+    {q:"What will be printed?\n\nd = {'a':1,'b':2}\nprint(sorted(d))", o:["[1,2]", "['a','b']", "[('a',1),('b',2)]", "Error"], a:1, e:"Sorting a dictionary directly returns a sorted list of its keys."},
+    {q:"Which method is best for iterating over both keys and values simultaneously?", o:["keys()", "values()", "items()", "get()"], a:2, e:"items() is specifically designed for this purpose."},
+    {q:"What is the output?\n\nd = {'a':1}\nprint('b' not in d)", o:["False", "True", "None", "Error"], a:1, e:"'b' is indeed not in the dictionary keys, so 'not in' returns True."},
+    {q:"Which statement about dictionaries is TRUE?", o:["Allow duplicate keys", "Are immutable", "Indexed numerically", "Are mutable"], a:3, e:"Dictionaries are mutable collections; you can add, remove, and change items after creation."},
+    {q:"What is the output?\n\nd = {'a':1}\nprint(d.setdefault('a',10))", o:["1", "10", "None", "Error"], a:0, e:"setdefault returns the existing value (1) and does not update it to 10 because 'a' already exists."},
+    {q:"What is the result?\n\nd = {'a':1}\nprint(list(d.values()))", o:["['a']", "[1]", "('a')", "(1)"], a:1, e:"d.values() gives [1], and list() converts that view into a standard list."},
+    {q:"What is the output?\n\nd = {'a':1}\nprint(list(d.items()))", o:["['a',1]", "[('a',1)]", "{('a',1)}", "Error"], a:1, e:"items() provides the pairs as tuples: ( 'a', 1 )."},
+    {q:"Which function converts dictionary keys into a list?", o:["tuple()", "dict()", "list()", "set()"], a:2, e:"Wrapping d.keys() or just 'd' in list() will produce a list of the keys."},
+    {q:"What is the output?\n\nd = {'a':1}\nprint(d == {'a':1})", o:["False", "True", "None", "Error"], a:1, e:"The == operator checks if two dictionaries have the exact same key-value pairs."},
+    {q:"What is the output?\n\nd1 = {'a':1}\nd2 = {'a':1}\nprint(d1 is d2)", o:["True", "False", "None", "Error"], a:1, e:"The 'is' operator checks if they are the exact same instance in memory. Even with identical content, these are two distinct objects."}
+];
+
+let cur = 0;
+let score = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const container = document.getElementById('opt-list');
+    container.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (userAnswers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === userAnswers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        container.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (userAnswers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Interpreter Logic:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').innerText = cur === quizData.length - 1 ? 'Finish Execution' : 'Next';
+}
+
+function selectOption(idx) {
+    if (userAnswers[cur] !== null) return;
+    userAnswers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showResults();
+    } else {
+        loadQ();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Dict Master! You understand Python's hash mapping and mutability perfectly.";
+    else if(pct >= 70) msg = "Python Developer. You have a strong grasp of dictionary methods and safe access.";
+    else msg = "KeyError Detected: Review dictionary immutability rules and safe method access (get/setdefault).";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

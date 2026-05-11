@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MySQL Mastery - 100 MCQ Trainer</title>
+<style>
+    :root {
+        --mysql-blue: #00758f;
+        --mysql-orange: #f29111;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-main: #2d3436;
+    }
+    body { 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 15px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 850px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 25px; 
+        border-radius: 12px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    .header { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 8px; 
+        color: #636e72; 
+        font-size: 0.9rem;
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 8px; 
+        border-radius: 4px; 
+        margin-bottom: 25px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: linear-gradient(90deg, var(--mysql-blue), var(--mysql-orange)); 
+        width: 0%; 
+        transition: 0.4s ease; 
+    }
+    .q-box h2 { 
+        font-size: 1.2rem; 
+        color: var(--text-main); 
+        line-height: 1.4; 
+        margin-bottom: 20px; 
+    }
+    .opt { 
+        display: block; 
+        padding: 12px 18px; 
+        margin-bottom: 10px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1rem;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--mysql-blue); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 20px; 
+        padding: 18px; 
+        border-radius: 8px; 
+        background: #eef2f7; 
+        border-left: 5px solid var(--mysql-blue); 
+        display: none; 
+        animation: slideIn 0.3s ease-out;
+        line-height: 1.5;
+        font-size: 0.95rem;
+    }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 30px; 
+        padding-top: 15px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 10px 25px; 
+        border: none; 
+        border-radius: 6px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 0.95rem; 
+        transition: 0.2s; 
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; padding: 40px 0; }
+    .final-score { font-size: 4rem; color: #000037; font-weight: 800; margin: 15px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1/100</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Connecting to MySQL Instance...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Database Query Execution Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; color: #636e72;"></p>
+        <button class="btn-next" onclick="location.reload()" style="margin-top: 20px;">Restart Session</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"Which SQL command is used to create a new database in MySQL?", o:["CREATE SCHEMA DATABASE company_db", "CREATE DATABASE company_db", "NEW DATABASE company_db", "MAKE DATABASE company_db"], a:1, e:"CREATE DATABASE is the standard SQL command used to create a new database in MySQL."},
+    {q:"Which statement correctly creates a table named students?", o:["CREATE students TABLE (id INT);", "TABLE CREATE students (id INT);", "CREATE TABLE students (id INT);", "NEW TABLE students (id INT);"], a:2, e:"The proper syntax is: CREATE TABLE table_name (column_name datatype);"},
+    {q:"Which key uniquely identifies each record in a table?", o:["Candidate Key", "Composite Key", "Foreign Key", "Primary Key"], a:3, e:"A Primary Key uniquely identifies every row in a table and cannot contain NULL values."},
+    {q:"Which command is used to insert data into a table?", o:["ADD INTO", "INSERT INTO", "PUSH INTO", "ENTER INTO"], a:1, e:"INSERT INTO is used to add new rows into a table."},
+    {q:"Which SQL statement is used to retrieve all records from a table named employees?", o:["SELECT ALL FROM employees;", "GET * FROM employees;", "SELECT * FROM employees;", "SHOW * FROM employees;"], a:2, e:"SELECT * FROM employees; retrieves all columns and rows from the table."},
+    {q:"Which command removes all records from a table without deleting the table structure?", o:["DROP", "REMOVE", "DELETE", "ERASE"], a:2, e:"DELETE removes rows while keeping the table structure intact."},
+    {q:"What is the purpose of a Foreign Key?", o:["Store duplicate records", "Connect two related tables", "Create backup tables", "Sort table records"], a:1, e:"A Foreign Key establishes a relationship between two tables."},
+    {q:"Which SQL clause filters records based on a condition?", o:["ORDER BY", "GROUP BY", "WHERE", "SORT BY"], a:2, e:"The WHERE clause filters rows based on specified conditions."},
+    {q:"Which command permanently removes a table from the database?", o:["DELETE TABLE", "REMOVE TABLE", "DROP TABLE", "CLEAR TABLE"], a:2, e:"DROP TABLE deletes both the table structure and its data permanently."},
+    {q:"Which term refers to a collection of related tables?", o:["Row", "Attribute", "Schema", "Entity"], a:2, e:"A Schema is the logical structure containing tables, relationships, and other database objects."},
+    {q:"In an ER Diagram, what does an Entity represent?", o:["Relationship between tables", "Real-world object or concept", "SQL query output", "Database server"], a:1, e:"An Entity represents a real-world object like Student, Employee, Product, etc."},
+    {q:"Which command modifies existing records in a table?", o:["ALTER", "CHANGE", "UPDATE", "MODIFY"], a:2, e:"UPDATE changes existing data in table rows."},
+    {q:"Which symbol is used to select all columns in SQL?", o:["#", "@", "*", "%"], a:2, e:"The asterisk (*) represents all columns in a table."},
+    {q:"Which datatype is commonly used to store text values?", o:["INT", "FLOAT", "VARCHAR", "BOOLEAN"], a:2, e:"VARCHAR stores variable-length string values."},
+    {q:"Which statement correctly deletes a database?", o:["REMOVE DATABASE school;", "DELETE DATABASE school;", "DROP DATABASE school;", "CLEAR DATABASE school;"], a:2, e:"DROP DATABASE permanently removes the database and all its objects."},
+    {q:"Which SQL statement retrieves only distinct values?", o:["UNIQUE", "DISTINCT", "DIFFERENT", "ONLY"], a:1, e:"DISTINCT removes duplicate results from query output."},
+    {q:"What is an Attribute in database terminology?", o:["Table relationship", "Database schema", "Property of an entity", "SQL command"], a:2, e:"Attributes describe characteristics of entities, such as name, age, or salary."},
+    {q:"Which clause sorts query results?", o:["GROUP BY", "ORDER BY", "SORT BY", "ALIGN BY"], a:1, e:"ORDER BY arranges rows in ascending or descending order."},
+    {q:"Which constraint prevents NULL values?", o:["UNIQUE", "PRIMARY", "CHECK", "NOT NULL"], a:3, e:"NOT NULL ensures a column cannot store NULL values."},
+    {q:"Which command changes the structure of a table?", o:["ALTER TABLE", "MODIFY TABLE", "CHANGE TABLE", "UPDATE TABLE"], a:0, e:"ALTER TABLE modifies table structure like adding or removing columns."},
+    {q:"Which SQL function counts rows?", o:["TOTAL()", "SUM()", "COUNT()", "NUMBER()"], a:2, e:"COUNT() returns the number of rows matching a condition."},
+    {q:"Which command adds a new column to an existing table?", o:["ALTER TABLE students ADD age INT;", "UPDATE students ADD age INT;", "MODIFY students age INT;", "CHANGE TABLE students age INT;"], a:0, e:"ALTER TABLE ... ADD is used to add columns."},
+    {q:"Which operator is used for pattern matching?", o:["BETWEEN", "LIKE", "MATCHES", "SEARCH"], a:1, e:"LIKE is used with wildcards (%) for pattern matching."},
+    {q:"Which wildcard represents multiple characters in SQL?", o:["_", "*", "%", "#"], a:2, e:"% represents zero or more characters."},
+    {q:"Which wildcard represents a single character?", o:["?", "_", "%", "*"], a:1, e:"_ represents exactly one character."},
+    {q:"Which command removes specific rows from a table?", o:["DELETE", "DROP", "REMOVE", "CLEAR"], a:0, e:"DELETE removes selected rows using WHERE conditions."},
+    {q:"Which clause is used with aggregate functions?", o:["SORT BY", "GROUP BY", "ARRANGE BY", "FILTER BY"], a:1, e:"GROUP BY groups rows for aggregate calculations like SUM or AVG."},
+    {q:"Which aggregate function returns the highest value?", o:["LARGE()", "MAX()", "TOP()", "HIGH()"], a:1, e:"MAX() returns the maximum value in a set."},
+    {q:"Which aggregate function returns the lowest value?", o:["LOW()", "MIN()", "SMALL()", "LEAST()"], a:1, e:"MIN() returns the smallest value in a set."},
+    {q:"Which command displays the structure of a table?", o:["SHOW TABLE", "DESCRIBE", "TABLE INFO", "VIEW STRUCTURE"], a:1, e:"DESCRIBE table_name; (or DESC) shows the schema details."},
+    {q:"Which datatype stores whole numbers?", o:["FLOAT", "VARCHAR", "INT", "TEXT"], a:2, e:"INT is used for integers."},
+    {q:"Which SQL clause limits the number of returned rows?", o:["LIMIT", "RANGE", "TOP", "FETCHONLY"], a:0, e:"LIMIT restricts the result set size."},
+    {q:"Which statement correctly selects names from students table?", o:["SELECT name students;", "GET name FROM students;", "SELECT name FROM students;", "DISPLAY name students;"], a:2, e:"The standard syntax is SELECT [column] FROM [table]."},
+    {q:"Which clause is evaluated before ORDER BY?", o:["SORT BY", "WHERE", "DISPLAY", "ARRANGE"], a:1, e:"Filtering with WHERE occurs before the sorting step."},
+    {q:"Which command renames a table?", o:["ALTER TABLE old_name RENAME TO new_name;", "CHANGE TABLE old_name new_name;", "UPDATE TABLE old_name new_name;", "MODIFY TABLE old_name new_name;"], a:0, e:"RENAME TO is a sub-command of ALTER TABLE."},
+    {q:"Which constraint ensures all values in a column are unique?", o:["PRIMARY KEY", "FOREIGN KEY", "UNIQUE", "NOT NULL"], a:2, e:"UNIQUE prevents duplicate values in a column."},
+    {q:"What happens if a PRIMARY KEY column contains NULL?", o:["Table becomes read-only", "Query fails", "Constraint violation occurs", "Database restarts"], a:2, e:"Primary Keys cannot contain NULL values; it results in an error."},
+    {q:"Which JOIN returns matching records from both tables?", o:["FULL JOIN", "INNER JOIN", "LEFT JOIN", "RIGHT JOIN"], a:1, e:"INNER JOIN returns rows only where the join condition is met in both."},
+    {q:"Which JOIN returns all records from the left table?", o:["LEFT JOIN", "RIGHT JOIN", "INNER JOIN", "CROSS JOIN"], a:0, e:"LEFT JOIN includes all rows from the left table regardless of matches."},
+    {q:"Which SQL statement correctly creates a Foreign Key?", o:["FOREIGN employee_id REFERENCES employees(id)", "FOREIGN KEY (employee_id) REFERENCES employees(id)", "REFERENCE employee_id TO employees(id)", "LINK employee_id employees(id)"], a:1, e:"The syntax is FOREIGN KEY (col) REFERENCES table(col)."},
+    {q:"Which command removes duplicate rows from query output?", o:["DISTINCT", "UNIQUE", "REMOVE DUPLICATE", "FILTER UNIQUE"], a:0, e:"DISTINCT filters out identical result rows."},
+    {q:"Which clause filters grouped records?", o:["WHERE", "HAVING", "ORDER BY", "SORT BY"], a:1, e:"HAVING filters grouped results after aggregation."},
+    {q:"Which SQL function calculates average values?", o:["AVG()", "MEAN()", "AVERAGE()", "MID()"], a:0, e:"AVG() is the standard aggregate function for averages."},
+    {q:"Which SQL statement removes all rows from a table quickly?", o:["DELETE", "DROP", "TRUNCATE", "CLEAR"], a:2, e:"TRUNCATE is a DDL command that clears all data efficiently."},
+    {q:"Which operation combines rows from two tables?", o:["MERGE", "UNION", "JOIN", "ATTACH"], a:2, e:"JOIN combines columns from related tables based on a key."},
+    {q:"Which command displays all databases?", o:["SHOW DATABASES;", "LIST DATABASES;", "VIEW DATABASES;", "DISPLAY DATABASES;"], a:0, e:"SHOW DATABASES; is the standard MySQL metadata command."},
+    {q:"Which SQL clause is used for aliases?", o:["IS", "AS", "ALIAS", "NAME"], a:1, e:"AS assigns temporary aliases for readability."},
+    {q:"Which normal form removes partial dependency?", o:["1NF", "2NF", "3NF", "BCNF"], a:1, e:"2NF ensures every non-prime attribute is fully functional dependent on PK."},
+    {q:"Which command changes existing column datatype?", o:["ALTER TABLE students MODIFY age BIGINT;", "UPDATE students CHANGE age BIGINT;", "CHANGE TABLE students age BIGINT;", "MODIFY students age BIGINT;"], a:0, e:"MODIFY is used within ALTER TABLE to change types."},
+    {q:"Which SQL operator checks a range?", o:["INSIDE", "AMONG", "BETWEEN", "RANGE"], a:2, e:"BETWEEN is inclusive of both the start and end values."},
+    {q:"Which command creates an index?", o:["MAKE INDEX", "ADD INDEX", "CREATE INDEX", "BUILD INDEX"], a:2, e:"CREATE INDEX helps speed up lookup operations."},
+    {q:"Which clause combines results of two SELECT queries?", o:["JOIN", "UNION", "MERGE", "ATTACH"], a:1, e:"UNION combines the results of multiple SELECT statements."},
+    {q:"Which JOIN returns unmatched rows from both tables?", o:["INNER JOIN", "CROSS JOIN", "FULL OUTER JOIN", "SELF JOIN"], a:2, e:"FULL OUTER JOIN includes unmatched rows from both sides."},
+    {q:"Which statement is true about NULL values?", o:["NULL equals 0", "NULL equals empty string", "NULL means unknown or missing value", "NULL stores duplicate values"], a:2, e:"NULL is a marker for missing information, not a zero value."},
+    {q:"Which keyword removes duplicate rows in UNION?", o:["UNIQUE", "DISTINCT", "UNION automatically removes duplicates", "FILTER"], a:2, e:"UNION (without ALL) removes duplicates by default."},
+    {q:"Which command displays current selected database?", o:["CURRENT DATABASE();", "DATABASE();", "SHOW DATABASE();", "ACTIVE DATABASE();"], a:1, e:"The built-in function DATABASE() returns the active name."},
+    {q:"Which SQL clause is executed last?", o:["WHERE", "GROUP BY", "ORDER BY", "HAVING"], a:2, e:"Sorting (ORDER BY) is the final logical step of a query."},
+    {q:"Which JOIN creates Cartesian Product?", o:["INNER JOIN", "LEFT JOIN", "CROSS JOIN", "FULL JOIN"], a:2, e:"CROSS JOIN matches every row of A with every row of B."},
+    {q:"Which SQL function converts text to uppercase?", o:["UPPER()", "CAPITAL()", "UCASETEXT()", "HIGHER()"], a:0, e:"UPPER() or UCASE() changes string case."},
+    {q:"Which SQL function returns string length?", o:["SIZE()", "LENGTH()", "COUNTCHAR()", "STRLEN()"], a:1, e:"LENGTH() returns the count of characters (or bytes)."},
+    {q:"Which command removes an index?", o:["DELETE INDEX", "DROP INDEX", "REMOVE INDEX", "CLEAR INDEX"], a:1, e:"DROP INDEX is used to delete existing indexes."},
+    {q:"Which datatype stores date values?", o:["YEAR", "DATE", "DATETIMEONLY", "CALENDAR"], a:1, e:"DATE stores 'YYYY-MM-DD' formatted values."},
+    {q:"Which command changes table name and structure together?", o:["ALTER TABLE", "MODIFY TABLE", "UPDATE TABLE", "CHANGE TABLE"], a:0, e:"ALTER TABLE is the Swiss Army knife for table changes."},
+    {q:"Which SQL clause filters rows before grouping?", o:["HAVING", "ORDER BY", "WHERE", "GROUP FILTER"], a:2, e:"WHERE filters base rows; HAVING filters the resulting groups."},
+    {q:"Which command removes a column from table?", o:["ALTER TABLE students DROP COLUMN age;", "DELETE COLUMN age FROM students;", "REMOVE age FROM students;", "DROP age FROM students;"], a:0, e:"DROP COLUMN removes the definition and its data."},
+    {q:"Which SQL statement updates salary?", o:["UPDATE employees SET salary=50000 WHERE id=1;", "MODIFY employees salary=50000 WHERE id=1;", "CHANGE employees salary=50000 WHERE id=1;", "SET employees salary=50000 WHERE id=1;"], a:0, e:"UPDATE [table] SET [col=val] is the correct DML syntax."},
+    {q:"Which clause groups rows sharing same values?", o:["ORDER BY", "GROUP BY", "ARRANGE BY", "CLASSIFY BY"], a:1, e:"GROUP BY collapses multiple rows into aggregate summaries."},
+    {q:"Which statement prevents accidental deletion of all rows?", o:["Use LIMIT", "Use ORDER BY", "Use WHERE clause", "Use DISTINCT"], a:2, e:"Always use a WHERE clause with DELETE/UPDATE to target specific rows."},
+    {q:"Which function returns current date?", o:["TODAY()", "CURRENTDATE()", "CURDATE()", "DATE()"], a:2, e:"CURDATE() is the standard MySQL function for today's date."},
+    {q:"Which command permanently deletes both structure and data?", o:["DELETE", "REMOVE", "DROP", "TRUNCATE"], a:2, e:"DROP permanently deletes the object from the system catalog."},
+    {q:"Which normalization form removes transitive dependency?", o:["1NF", "2NF", "3NF", "4NF"], a:2, e:"3NF requires that no non-prime attribute depends transitively on the PK."},
+    {q:"Which query finds second highest salary?", o:["SELECT MAX(salary) FROM employees;", "SELECT salary FROM employees ORDER BY salary DESC LIMIT 1,1;", "SELECT TOP 2 salary FROM employees;", "SELECT SECOND(salary) FROM employees;"], a:1, e:"LIMIT 1,1 (offset 1, count 1) retrieves the second entry."},
+    {q:"Which command creates a composite primary key?", o:["PRIMARY(id,name)", "PRIMARY KEY(id,name)", "COMPOSITE KEY(id,name)", "MULTI PRIMARY(id,name)"], a:1, e:"List multiple columns in the PRIMARY KEY() constraint definition."},
+    {q:"Which SQL clause works after GROUP BY?", o:["WHERE", "FILTER", "HAVING", "DISTINCT"], a:2, e:"HAVING operates on the grouped output of the query."},
+    {q:"Which statement about indexes is correct?", o:["Indexes slow only SELECT", "Indexes improve retrieval speed", "Indexes remove duplicates", "Indexes replace PK"], a:1, e:"Indexes provide faster access paths to data stored in tables."},
+    {q:"Which join is useful when comparing rows within same table?", o:["SELF JOIN", "CROSS JOIN", "INNER JOIN", "FULL JOIN"], a:0, e:"SELF JOIN helps link a row to other rows in the same table (like Manager ID)."},
+    {q:"Which SQL statement creates auto increment column?", o:["id INT AUTO_INCREMENT", "id INT AUTONUMBER", "id INT SERIALNUMBER", "id INT SELF_INCREMENT"], a:0, e:"AUTO_INCREMENT is a MySQL-specific attribute for numeric keys."},
+    {q:"Which transaction command permanently saves changes?", o:["SAVE", "COMMIT", "PUSH", "LOCK"], a:1, e:"COMMIT makes the changes in a transaction persistent."},
+    {q:"Which transaction command undoes changes?", o:["RESET", "ROLLBACK", "RETURN", "CANCEL"], a:1, e:"ROLLBACK reverts the current transaction to its start state."},
+    {q:"Which property ensures transaction consistency?", o:["ACID", "BASE", "LOCK", "NORMAL"], a:0, e:"Atomicity, Consistency, Isolation, Durability."},
+    {q:"Which SQL statement creates a view?", o:["CREATE VIEW e_view AS SELECT * FROM employees;", "MAKE VIEW e_view FROM employees;", "VIEW e_view AS employees;", "NEW VIEW e_view;"], a:0, e:"CREATE VIEW creates a 'saved query' that acts like a table."},
+    {q:"Which command removes a view?", o:["DELETE VIEW", "REMOVE VIEW", "DROP VIEW", "CLEAR VIEW"], a:2, e:"DROP VIEW is the correct DDL command."},
+    {q:"Which key can uniquely identify rows and also reference another table?", o:["Candidate Key", "Super Key", "Foreign Key", "Primary Key"], a:3, e:"A PK uniquely identifies rows; it can be referenced by FKs in other tables."},
+    {q:"Which SQL operator checks for NULL values?", o:["= NULL", "== NULL", "IS NULL", "EQUAL NULL"], a:2, e:"NULL is not a value, so standard comparison (=) doesn't work; use IS NULL."},
+    {q:"Which command gives privileges to a user?", o:["ALLOW", "PERMIT", "GRANT", "ACCESS"], a:2, e:"GRANT is the DCL command used for permissions."},
+    {q:"Which command removes privileges?", o:["DENY", "CANCEL", "REVOKE", "BLOCK"], a:2, e:"REVOKE is used to take away previously granted permissions."},
+    {q:"Which isolation level prevents dirty reads?", o:["READ UNCOMMITTED", "READ COMMITTED", "CHAOTIC READ", "OPEN READ"], a:1, e:"READ COMMITTED ensures you only see data that has been committed."},
+    {q:"Which SQL function returns current timestamp?", o:["NOW()", "TIME()", "CURRENTTIME()", "SYSDATEONLY()"], a:0, e:"NOW() provides current system datetime."},
+    {q:"Which statement about TRUNCATE is true?", o:["Removes selected rows only", "Cannot reset AUTO_INCREMENT", "Removes all rows quickly", "Works with WHERE"], a:2, e:"TRUNCATE is a reset operation that deletes all rows and resets identity seeds."},
+    {q:"Which clause is mandatory in DELETE to avoid removing all records?", o:["GROUP BY", "WHERE", "ORDER BY", "HAVING"], a:1, e:"Without WHERE, the DELETE statement empties the whole table."},
+    {q:"Which SQL statement returns highest salary employee?", o:["SELECT * FROM employees WHERE salary=(SELECT MAX(salary) FROM employees);", "SELECT MAX(salary) FROM employees;", "SELECT TOP salary FROM employees;", "SELECT salary HIGH employees;"], a:0, e:"A subquery is needed to find the value, then filter the rows by it."},
+    {q:"Which join displays only unmatched rows?", o:["INNER JOIN", "EXCLUSIVE JOIN", "OUTER JOIN with NULL filtering", "CROSS JOIN"], a:2, e:"Performing a LEFT JOIN and filtering WHERE right.key IS NULL finds unmatched rows."},
+    {q:"Which SQL statement removes duplicate records completely?", o:["DISTINCT", "DELETE with conditions", "UNIQUE", "FILTER"], a:1, e:"To actually delete them from storage, use a DELETE with specific logic."},
+    {q:"Which constraint enforces valid data range?", o:["CHECK", "VERIFY", "LIMIT", "CONTROL"], a:0, e:"CHECK constraints validate data values during INSERT/UPDATE."},
+    {q:"Which storage engine supports transactions in MySQL?", o:["MyISAM", "CSV", "MEMORY", "InnoDB"], a:3, e:"InnoDB is the default ACID-compliant storage engine."},
+    {q:"Which SQL command copies table structure only?", o:["CREATE TABLE new AS SELECT * FROM old;", "CREATE TABLE new LIKE old;", "COPY TABLE old TO new;", "CLONE TABLE old;"], a:1, e:"LIKE copies metadata/schema but skips the data rows."},
+    {q:"Which statement about Foreign Key is correct?", o:["It always stores unique values", "It can reference Primary Key of another table", "It automatically indexes all columns", "It removes duplicate rows"], a:1, e:"FKs maintain relational integrity between tables."},
+    {q:"Which query finds duplicate records?", o:["SELECT name,COUNT(*) FROM students GROUP BY name HAVING COUNT(*)>1;", "SELECT DUPLICATE(name) FROM students;", "SELECT UNIQUE name FROM students;", "SELECT name FROM students ORDER BY name;"], a:0, e:"The standard way to find duplicates is grouping and counting."},
+    {q:"Which command changes current database?", o:["CHANGE DATABASE co;", "SELECT DATABASE co;", "USE co;", "OPEN DATABASE co;"], a:2, e:"USE database_name; tells the shell which DB to target for queries."},
+    {q:"Which SQL statement is most suitable for referential integrity?", o:["PRIMARY KEY", "FOREIGN KEY", "UNIQUE", "INDEX"], a:1, e:"Foreign Keys enforce logic like 'don't delete parent if child exists'."}
+];
+
+let cur = 0;
+let score = 0;
+let answers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/100`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('opt-list');
+    list.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (answers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === answers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        list.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (answers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>DBA Explanation:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('prev-btn').disabled = cur === 0;
+    document.getElementById('next-btn').innerText = cur === quizData.length - 1 ? 'Finish Execution' : 'Next';
+}
+
+function selectOption(idx) {
+    if (answers[cur] !== null) return;
+    answers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showResults();
+    } else {
+        loadQ();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Database Architect Status! Your MySQL knowledge is comprehensive.";
+    else if(pct >= 70) msg = "SQL Professional. You have a strong grasp of data manipulation and constraints.";
+    else msg = "Syntax Error: Review Joins, Normalization, and DDL syntax to improve performance.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

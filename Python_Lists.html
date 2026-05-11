@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Lists Mastery - 60 MCQ Trainer</title>
+<style>
+    :root {
+        --py-blue: #3776ab;
+        --py-yellow: #ffde57;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-dark: #2d3436;
+    }
+    body { 
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 20px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 850px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 30px; 
+        border-radius: 15px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    .header { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 10px; 
+        color: #636e72; 
+        font-family: sans-serif;
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 10px; 
+        border-radius: 5px; 
+        margin-bottom: 30px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: linear-gradient(90deg, var(--py-blue), var(--py-yellow)); 
+        width: 0%; 
+        transition: 0.4s ease-in-out; 
+    }
+    .q-box h2 { 
+        font-size: 1.15rem; 
+        color: var(--text-dark); 
+        line-height: 1.6; 
+        margin-bottom: 25px; 
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 5px solid var(--py-blue);
+        white-space: pre-wrap;
+    }
+    .opt { 
+        display: block; 
+        padding: 15px 20px; 
+        margin-bottom: 12px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 10px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1.05rem;
+        font-family: sans-serif;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--py-blue); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; 
+        padding: 20px; 
+        border-radius: 10px; 
+        background: #fffdf2; 
+        border-left: 6px solid var(--py-yellow); 
+        display: none; 
+        animation: slideUp 0.4s ease;
+        line-height: 1.6;
+        font-family: sans-serif;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 40px; 
+        padding-top: 20px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 12px 32px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 1rem; 
+        transition: 0.3s; 
+        font-family: sans-serif;
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; font-family: sans-serif; }
+    .final-score { font-size: 4.5rem; color: #000037; font-weight: 800; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1/60</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Parsing List Logic...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>List Simulation Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; margin-bottom: 30px; color: #636e72;"></p>
+        <button class="btn-next" onclick="location.reload()">Restart Workflow</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"What will be the output of the following code?\n\nnums = [4, 2, 1]\nnums.append(3)\nprint(nums)", o:["[4, 2, 1]", "[3, 4, 2, 1]", "[4, 2, 1, 3]", "[4, 2, 3, 1]"], a:2, e:"append() always adds the element at the end of the list. Therefore, 3 gets added after 1."},
+    {q:"What is the output?\n\ndata = [10, 20, 30]\ndata.insert(1, 15)\nprint(data)", o:["[10, 20, 15, 30]", "[15, 10, 20, 30]", "[10, 15, 20, 30]", "[10, 20, 30, 15]"], a:2, e:"insert(index, value) inserts the value BEFORE the specified index. Index 1 was 20, so 15 takes that spot and pushes 20 forward."},
+    {q:"What will be removed?\n\nvals = [5, 7, 9, 7]\nvals.remove(7)\nprint(vals)", o:["Last 7 only", "Both 7 values", "First 7 only", "No value removed"], a:2, e:"remove() deletes only the first occurrence of the specified value it finds in the list."},
+    {q:"What is the output?\n\nnums = [8, 3, 6]\nnums.sort()\nprint(nums)", o:["[8, 6, 3]", "[3, 6, 8]", "[6, 3, 8]", "[3, 8, 6]"], a:1, e:"sort() is an in-place method that arranges numbers in ascending order (smallest to largest) by default."},
+    {q:"What will be the result?\n\nitems = [1, 2, 3]\nitems.reverse()\nprint(items)", o:["[3, 2, 1]", "[1, 3, 2]", "[2, 1, 3]", "[1, 2, 3]"], a:0, e:"reverse() modifies the original list by flipping the order of all elements."},
+    {q:"What is the output?\n\na = [1, 2]\nb = [3, 4]\na.extend(b)\nprint(a)", o:["[1, 2, [3, 4]]", "[3, 4, 1, 2]", "[1, 2, 3, 4]", "[[1, 2], [3, 4]]"], a:2, e:"extend() iterates through the provided iterable and adds each item individually to the end of the list."},
+    {q:"What happens here?\n\nnums = [1, 2]\nnums.append([3, 4])\nprint(nums)", o:["[1, 2, 3, 4]", "[1, 2, [3, 4]]", "[[1, 2], [3, 4]]", "[3, 4, 1, 2]"], a:1, e:"Unlike extend(), append() treats the argument as a single object, resulting in a nested list."},
+    {q:"Which method modifies the original list directly (in-place)?", o:["sorted()", "reverse()", "copy()", "tuple()"], a:1, e:"reverse() and sort() modify the original object. sorted() creates a new list."},
+    {q:"What is the output?\n\nnums = [9, 5, 1]\nprint(sorted(nums))", o:["[9, 5, 1]", "[1, 5, 9]", "[5, 9, 1]", "[1, 9, 5]"], a:1, e:"sorted() returns a new sorted list while the original 'nums' remains [9, 5, 1]."},
+    {q:"What will happen?\n\nx = [1, 2, 3]\nx.remove(5)", o:["Removes last element", "Removes nothing", "Raises ValueError", "Raises IndexError"], a:2, e:"If the value passed to remove() does not exist in the list, Python raises a ValueError."},
+    {q:"What is the output?\n\nnums = [4, 1, 7]\nnums.sort(reverse=True)\nprint(nums)", o:["[1, 4, 7]", "[7, 4, 1]", "[4, 7, 1]", "[7, 1, 4]"], a:1, e:"Using the argument reverse=True inside sort() tells Python to arrange items in descending order."},
+    {q:"What is the output?\n\na = [1, 2]\nb = a\nb.append(3)\nprint(a)", o:["[1, 2]", "[1, 2, 3]", "[3, 1, 2]", "Error"], a:1, e:"In Python, assignment (b = a) doesn't copy the list. Both variables point to the same list object in memory."},
+    {q:"Which operation adds multiple elements from another collection into a list?", o:["append()", "remove()", "extend()", "insert()"], a:2, e:"extend() is specifically used to unpack another iterable into the current list."},
+    {q:"What is the output?\n\nnums = [2, 4, 6]\nnums.insert(5, 8)\nprint(nums)", o:["[8, 2, 4, 6]", "[2, 4, 6, 8]", "[2, 8, 4, 6]", "Error"], a:1, e:"If the index provided to insert() is greater than the current length of the list, Python just appends it to the end."},
+    {q:"What is the output?\n\nlst = [1, 2, 3]\nprint(len(lst))", o:["1", "2", "3", "4"], a:2, e:"len() is a built-in function that returns the number of top-level items in the list."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nnums.extend([4])\nprint(nums)", o:["[1, 2, 3, [4]]", "[1, 2, 3, 4]", "[[1,2,3],4]", "[4,1,2,3]"], a:1, e:"Even if the list passed to extend() only has one element, it is unpacked and added as a single item."},
+    {q:"What is the output?\n\na = [3, 1, 2]\nb = a.sort()\nprint(b)", o:["[1, 2, 3]", "None", "[3, 1, 2]", "Error"], a:1, e:"Most in-place methods like sort(), reverse(), and append() return 'None' in Python."},
+    {q:"What is the output?\n\nx = [1, 2, 3]\nprint(x[::-1])", o:["[1, 2, 3]", "[3, 2, 1]", "[2, 3, 1]", "Error"], a:1, e:"Slicing with a step of -1 ([::-1]) is a common Python idiom to create a reversed copy of a list."},
+    {q:"What will happen?\n\nnums = [1, 2, 3]\nnums.remove(2)\nnums.remove(2)", o:["Removes both values", "Removes one value", "Raises ValueError", "Raises TypeError"], a:2, e:"After the first 2 is removed, it no longer exists in the list. The second call then triggers a ValueError."},
+    {q:"What is the output?\n\na = [1, 2]\na.extend('34')", o:["[1, 2, '34']", "[1, 2, 3, 4]", "[1, 2, '3', '4']", "Error"], a:2, e:"Strings are iterables. extend() loops through '3' and '4' and adds them as individual string elements."},
+    {q:"Which statement is TRUE about lists?", o:["Lists are immutable", "Lists cannot store duplicates", "Lists are ordered and mutable", "Lists store one datatype only"], a:2, e:"Lists preserve the order of insertion and can be modified after they are created."},
+    {q:"What is the output?\n\nnums = [5, 2, 8]\nprint(max(nums))", o:["2", "5", "8", "Error"], a:2, e:"The max() function returns the largest item in an iterable."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nnums.append([4, 5])\nprint(len(nums))", o:["3", "4", "5", "6"], a:1, e:"The entire list [4, 5] is appended as one single element. len() sees 1, 2, 3, and the nested list."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nnums.insert(-1, 10)\nprint(nums)", o:["[10,1,2,3]", "[1,10,2,3]", "[1,2,10,3]", "[1,2,3,10]"], a:2, e:"Index -1 refers to the last element. insert(-1, x) puts 'x' before the last element."},
+    {q:"What is the output?\n\na = [1, 2, 3]\nprint(a * 2)", o:["[1,2,3,2]", "[2,4,6]", "[1,2,3,1,2,3]", "Error"], a:2, e:"The multiplication operator on a list performs repetition, creating a longer list with the items repeated."},
+    {q:"What is the output?\n\nnums = [4, 7, 1]\nnums.sort()\nnums.reverse()\nprint(nums)", o:["[1,4,7]", "[7,4,1]", "[4,1,7]", "[7,1,4]"], a:1, e:"sort() makes it [1, 4, 7]. Then reverse() makes it [7, 4, 1]. This effectively sorts it in descending order."},
+    {q:"Which method removes all elements from the list?", o:["delete()", "erase()", "clear()", "empty()"], a:2, e:"clear() removes every item from the list, leaving it as []."},
+    {q:"What is the output?\n\nx = [1, 2, 3]\ny = x.copy()\ny.append(4)\nprint(x)", o:["[1,2,3,4]", "[4,1,2,3]", "[1,2,3]", "Error"], a:2, e:"copy() creates a new object. Modifying the copy 'y' does not affect the original 'x'."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nprint(nums.index(2))", o:["0", "1", "2", "3"], a:1, e:"index(x) returns the zero-based position of the first element with value 'x'."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nprint(2 in nums)", o:["False", "None", "0", "True"], a:3, e:"The 'in' operator checks for membership and returns a boolean True or False."},
+    {q:"What is the output?\n\na = [1, 2, 3]\nb = a[:]\nb[0] = 100\nprint(a)", o:["[100,2,3]", "[1,2,3]", "[1,100,3]", "Error"], a:1, e:"a[:] creates a shallow copy. Changing 'b' has no impact on 'a'."},
+    {q:"What is the output?\n\nx = [[1, 2], [3, 4]]\ny = x.copy()\ny[0][0] = 99\nprint(x)", o:["[[1,2],[3,4]]", "[[99,2],[3,4]]", "[[99],[3,4]]", "Error"], a:1, e:"copy() is a shallow copy. For nested lists, both 'x' and 'y' still point to the same sub-lists. Modifying the inner list affects both."},
+    {q:"What is the output?\n\nnums = [3, 2, 1]\nprint(sorted(nums, reverse=True))", o:["[1,2,3]", "[3,2,1]", "[2,3,1]", "Error"], a:1, e:"sorted() with reverse=True sorts the numbers from highest to lowest."},
+    {q:"What is the output?\n\na = [1, 2]\na += [3, 4]\nprint(a)", o:["[1,2,[3,4]]", "[3,4,1,2]", "[1,2,3,4]", "Error"], a:2, e:"The += operator for lists is equivalent to the extend() method."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nprint(nums.pop())", o:["1", "2", "3", "Error"], a:2, e:"pop() without an index removes and returns the very last item in the list."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nprint(nums.pop(1))", o:["1", "2", "3", "Error"], a:1, e:"pop(index) removes and returns the element at that specific index. Index 1 is the value 2."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\ndel nums[1]\nprint(nums)", o:["[1,3]", "[2,3]", "[1,2]", "Error"], a:0, e:"The 'del' statement removes the item at index 1 (value 2) directly from the list."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nnums.extend([[4, 5]])\nprint(nums)", o:["[1,2,3,4,5]", "[1,2,3,[4,5]]", "[[1,2,3],[4,5]]", "Error"], a:1, e:"extend() takes an iterable. Here, the outer list is the iterable, which contains one item: the list [4, 5]."},
+    {q:"What is the output?\n\na = [1, 2, 3]\nprint(a[-2])", o:["1", "2", "3", "Error"], a:1, e:"Negative indexing counts from the right. -1 is 3, -2 is 2."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nnums[1:2] = [8, 9]\nprint(nums)", o:["[1,8,9,3]", "[8,9,1,3]", "[1,2,8,9]", "Error"], a:0, e:"Slice assignment replaces the range (index 1) with the elements of the new list ([8, 9])."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nprint(nums[::-2])", o:["[1,3]", "[3,1]", "[2,1]", "[3,2]"], a:1, e:"Starts at the end (3), skips one, and takes the next (1). Result is [3, 1]."},
+    {q:"What is the output?\n\na = [1, 2]\nb = [3, 4]\nprint(a + b)", o:["[1,2,[3,4]]", "[1,2,3,4]", "[[1,2],[3,4]]", "Error"], a:1, e:"The + operator creates a new list containing all elements of both lists in order."},
+    {q:"What is the output?\n\nnums = [5, 1, 5, 2]\nprint(nums.count(5))", o:["0", "1", "2", "3"], a:2, e:"count(x) returns the number of times the value 'x' appears in the list."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nnums[:] = []\nprint(nums)", o:["[ ]", "None", "[0]", "Error"], a:0, e:"Slice assignment using [:] targets all elements. Assigning [] clears the list, similar to clear()."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nprint(list(reversed(nums)))", o:["[1,2,3]", "[3,2,1]", "[2,3,1]", "Error"], a:1, e:"reversed() returns an iterator. list() converts it back into a standard list [3, 2, 1]."},
+    {q:"Which operation creates a new list rather than modifying the original?", o:["reverse()", "append()", "sorted()", "remove()"], a:2, e:"sorted() is a built-in function that returns a new list; the others are methods that act in-place."},
+    {q:"What is the output?\n\na = [1, 2]\nprint(a * 0)", o:["[0]", "[ ]", "[1,2]", "Error"], a:1, e:"Multiplying a list by 0 or a negative number results in an empty list."},
+    {q:"What is the output?\n\nnums = [10, 20, 30]\nprint(min(nums))", o:["10", "20", "30", "Error"], a:0, e:"min() is a built-in function that returns the smallest value in the iterable."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nnums.reverse()\nprint(nums[0])", o:["1", "2", "3", "Error"], a:2, e:"After reverse(), the list becomes [3, 2, 1], so index 0 is 3."},
+    {q:"What is the output?\n\nx = [1, 2, 3]\ny = x\nx = []\nprint(y)", o:["[ ]", "[1,2,3]", "None", "Error"], a:1, e:"Reassigning 'x' to a new empty list [] doesn't change the list 'y' is pointing to."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nprint(nums[1:])", o:["[1,2]", "[2,3]", "[1,3]", "[3]"], a:1, e:"nums[1:] starts from index 1 (inclusive) to the end of the list."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nprint(nums[:2])", o:["[1,2]", "[2,3]", "[1,3]", "[3]"], a:0, e:"nums[:2] starts from the beginning and stops BEFORE index 2. Result is index 0 and 1."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nprint(nums[::2])", o:["[1,3]", "[2,3]", "[1,2]", "[3]"], a:0, e:"Step 2 means take every second element: index 0 (1) and index 2 (3)."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nnums.insert(0, 9)\nprint(nums)", o:["[1,2,3,9]", "[9,1,2,3]", "[1,9,2,3]", "[2,3,9,1]"], a:1, e:"insert(0, 9) puts the value 9 at the very beginning of the list."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nnums.extend((4, 5))", o:["[1,2,3,(4,5)]", "[1,2,3,4,5]", "[(1,2,3),(4,5)]", "Error"], a:1, e:"extend() works with any iterable, including tuples. It unpacks the tuple (4, 5) into the list."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nprint(sum(nums))", o:["5", "6", "7", "Error"], a:1, e:"sum() adds up all numeric values in the list. 1 + 2 + 3 = 6."},
+    {q:"What is the output?\n\nnums = [3, 1, 2]\nnums.sort()\nprint(nums.index(2))", o:["0", "1", "2", "3"], a:1, e:"After sorting, the list is [1, 2, 3]. The value 2 is at index 1."},
+    {q:"What is the output?\n\na = [1]\na.append(a)\nprint(a)", o:["[1,1]", "[1,[1]]", "[1,[...]]", "Error"], a:2, e:"This creates a self-referencing (recursive) list. Python displays this with [...] to represent the infinite recursion."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nprint(nums == [1, 2, 3])", o:["False", "0", "None", "True"], a:3, e:"The == operator checks for value equality. Since both have the same elements in the same order, it is True."},
+    {q:"What is the output?\n\nnums = [1, 2, 3]\nprint(bool(nums))", o:["False", "0", "True", "None"], a:2, e:"In Python, a non-empty container (like a list with elements) is always considered 'Truthful'."}
+];
+
+let cur = 0;
+let score = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const container = document.getElementById('opt-list');
+    container.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (userAnswers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === userAnswers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        container.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (userAnswers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Interpreter Insight:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').innerText = cur === quizData.length - 1 ? 'Finish Simulation' : 'Next';
+}
+
+function selectOption(idx) {
+    if (userAnswers[cur] !== null) return;
+    userAnswers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showSummary();
+    } else {
+        loadQ();
+    }
+}
+
+function showSummary() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "List Legend! You have a masterful understanding of Python sequences and memory management.";
+    else if(pct >= 70) msg = "Python Developer. You understand common list methods and slicing mechanics well.";
+    else msg = "IndexError Detected: Review shallow vs deep copies and in-place list modifications.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

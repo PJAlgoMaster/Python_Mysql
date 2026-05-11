@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Mastery - 300 MCQ Trainer</title>
+<style>
+    :root {
+        --accent: #00a8ff;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-dark: #2d3436;
+        --code-bg: #f4f7f6;
+    }
+    body { 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 15px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 900px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 25px; 
+        border-radius: 12px; 
+        box-shadow: 0 20px 60px rgba(0,0,0,0.7); 
+    }
+    .header-ui { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 10px; 
+        color: #636e72; 
+        font-size: 0.95rem;
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 12px; 
+        border-radius: 6px; 
+        margin-bottom: 30px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: linear-gradient(90deg, #3776ab, #ffde57); 
+        width: 0%; 
+        transition: 0.5s ease; 
+    }
+    .q-box h2 { 
+        font-size: 1.2rem; 
+        color: var(--text-dark); 
+        line-height: 1.6; 
+        margin-bottom: 20px; 
+        white-space: pre-wrap;
+        background: var(--code-bg);
+        padding: 20px;
+        border-left: 6px solid var(--accent);
+        border-radius: 5px;
+    }
+    .opt { 
+        display: block; 
+        padding: 14px 20px; 
+        margin-bottom: 12px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 10px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1rem;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--accent); 
+        background: #f0f7ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 20px; 
+        padding: 20px; 
+        border-radius: 10px; 
+        background: #eef2f7; 
+        border-left: 6px solid #3776ab; 
+        display: none; 
+        animation: slideUp 0.4s ease;
+        line-height: 1.6;
+        font-size: 1rem;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 30px; 
+        padding-top: 20px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 12px 30px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        transition: 0.3s; 
+        font-size: 1rem;
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; padding: 50px 20px; }
+    .final-score { font-size: 5rem; color: #000037; font-weight: 800; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header-ui">
+            <span id="q-label">Question 1/300</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Loading Questions...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Mastery Loop Completed!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.3rem; color: #636e72; margin-bottom: 30px;"></p>
+        <button class="btn-next" onclick="location.reload()">Re-Execute Drill</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    // --- PART 1 (1-50) ---
+    {q:"Q1. Which SQL constraint uniquely identifies each record in a table while also preventing NULL values?", o:["UNIQUE", "PRIMARY KEY", "FOREIGN KEY", "CHECK"], a:1, e:"PRIMARY KEY uniquely identifies rows and doesn't allow NULL values."},
+    {q:"Q2. SELECT * FROM employees WHERE salary > 50000;\nRole of WHERE?", o:["Groups rows", "Filters rows before processing", "Sorts rows", "Aggregates rows"], a:1, e:"WHERE filters rows before any grouping or aggregation occurs."},
+    {q:"Q3. Purpose of a FOREIGN KEY?", o:["Identifies same table rows", "Creates relationship between columns of two tables", "Indexes numeric columns", "Encrypts data"], a:1, e:"Establishes referential integrity between tables."},
+    {q:"Q4. SELECT COUNT(*) FROM students;\nOutput?", o:["Columns", "Non-null values only", "Total number of rows", "Indexes"], a:2, e:"COUNT(*) counts all rows including NULLs."},
+    {q:"Q5. Which JOIN returns only matching rows from both tables?", o:["LEFT", "INNER", "FULL", "CROSS"], a:1, e:"INNER JOIN only returns rows with matches in both tables."},
+    {q:"Q6. Create table with PRIMARY KEY correctly?", o:["PRIMARY id INT", "id INT PRIMARY KEY", "PRIMARY id", "id PRIMARY"], a:1, e:"Standard: CREATE TABLE student(id INT PRIMARY KEY, ...);"},
+    {q:"Q7. Clause to filter grouped records after aggregation?", o:["WHERE", "ORDER BY", "HAVING", "DISTINCT"], a:2, e:"HAVING filters results after GROUP BY."},
+    {q:"Q8. Display unique department names?", o:["ALL", "UNIQUE", "DISTINCT", "DIFFERENT"], a:2, e:"DISTINCT removes duplicates from output."},
+    {q:"Q9. DELETE vs TRUNCATE?", o:["Structure vs Constraints", "Selected rows vs All rows efficiently", "Indexes vs Views", "Permanent vs Backup"], a:1, e:"DELETE removes selected rows; TRUNCATE clears the table fast."},
+    {q:"Q10. Find second highest salary?", o:["MAX(salary)", "MIN(salary)", "MAX(salary) WHERE salary < (SELECT MAX(salary)...)", "ORDER BY salary"], a:2, e:"Find max that is less than the overall max."},
+    {q:"Q11. JOIN returning all rows from the left table?", o:["INNER", "RIGHT", "LEFT", "FULL"], a:2, e:"LEFT JOIN keeps all left rows and matching right rows."},
+    {q:"Q12. Remove entire table structure?", o:["DELETE", "REMOVE", "DROP", "TRUNCATE"], a:2, e:"DROP deletes both data and definition."},
+    {q:"Q13. About GROUP BY?", o:["Sorts records", "Combines rows with identical values into summary", "Filters before aggregate", "Numeric only"], a:1, e:"GROUP BY aggregates identical values into groups."},
+    {q:"Q14. SELECT AVG(salary) FROM employee;", o:["Total", "Highest", "Arithmetic mean", "Count"], a:2, e:"AVG computes the average value."},
+    {q:"Q15. Privilege to retrieve data?", o:["UPDATE", "INSERT", "SELECT", "ALTER"], a:2, e:"SELECT allows reading records."},
+    {q:"Q16. x = 5; y = 2; print(x // y)", o:["2.5", "3", "2", "2.0"], a:2, e:"// is floor division, removing decimals."},
+    {q:"Q17. Mutable type in Python?", o:["Tuple", "String", "List", "Integer"], a:2, e:"Lists can be modified after creation."},
+    {q:"Q18. print(type((1,2,3)))", o:["list", "tuple", "set", "dict"], a:1, e:"Parentheses with commas form tuples."},
+    {q:"Q19. Loop for unknown iterations?", o:["for", "while", "nested", "recursive"], a:1, e:"while loops depend on a dynamic condition."},
+    {q:"Q20. Efficient prime check logic?", o:["1 to n", "Until square root (√n)", "Recursion", "String"], a:1, e:"Divisors only occur up to the square root of n."},
+    {q:"Q21. a = [1,2,3]; a.append([4,5]); print(len(a))", o:["3", "4", "5", "6"], a:1, e:"The nested list counts as one single element."},
+    {q:"Q22. About tuples?", o:["Mutable", "Support reassignment", "Immutable ordered collections", "Remove duplicates"], a:2, e:"Tuples are fixed and cannot be changed."},
+    {q:"Q23. print('Python'[::-1])", o:["Python", "nohtyP", "PYTHON", "Error"], a:1, e:"[::-1] is the idiom for string reversal."},
+    {q:"Q24. Class acquiring property of another?", o:["Encapsulation", "Inheritance", "Polymorphism", "Abstraction"], a:1, e:"Inheritance allows code reuse."},
+    {q:"Q25. Define function keyword?", o:["define", "func", "def", "lambda"], a:2, e:"'def' is used for function definitions."},
+    {q:"Q26. List vs Tuple?", o:["List immutable", "List zero memory", "List mutable; Tuple immutable", "List unique"], a:2, e:"Fundamental architectural difference is mutability."},
+    {q:"Q27. File read mode?", o:["'w'", "'a'", "'r'", "'x'"], a:2, e:"'r' is used for reading only."},
+    {q:"Q28. print(bool([]))", o:["True", "False", "Error", "None"], a:1, e:"Empty collections evaluate to False."},
+    {q:"Q29. Regex for digits?", o:["\\w+", "\\s+", "\\d+", "\\b+"], a:2, e:"\\d matches [0-9]."},
+    {q:"Q30. Add dictionary item?", o:["append", "add", "Assignment d[key]=val", "insert"], a:2, e:"Dictionaries use direct key assignment."},
+    {q:"Q31. x = '5'; y = 2; print(x * y)", o:["10", "52", "55555", "55"], a:3, e:"String multiplication repeats content."},
+    {q:"Q32. OOP hide internal details?", o:["Inheritance", "Polymorphism", "Encapsulation", "Association"], a:2, e:"Encapsulation binds data and code, hiding internals."},
+    {q:"Q33. Depts with > 5 employees?", o:["WHERE COUNT > 5", "GROUP BY ... HAVING COUNT > 5", "HAVING COUNT > 5", "ORDER BY"], a:1, e:"HAVING is used for aggregate conditions."},
+    {q:"Q34. Read entire file?", o:["read()", "readline()", "write()", "append()"], a:0, e:"read() pulls everything into memory."},
+    {q:"Q35. Equality in Python?", o:["=", "==", ":=", "==="], a:1, e:"== is for value comparison."},
+    {q:"Q36. Shallow copy?", o:["Only reference", "Recursive duplicate", "Memory compression", "Stack sync"], a:0, e:"Copies the container, but shared nested objects."},
+    {q:"Q37. SQL command for privileges?", o:["ALLOW", "GRANT", "ACCESS", "PERMIT"], a:1, e:"GRANT is the DCL command."},
+    {q:"Q38. for i in range(1,5); print(i)", o:["0123", "1234", "12345", "01234"], a:1, e:"Range is exclusive of the stop value."},
+    {q:"Q39. JOIN Cartesian product?", o:["INNER", "CROSS", "LEFT", "SELF"], a:1, e:"CROSS JOIN returns all possible combinations."},
+    {q:"Q40. Python structure key-value?", o:["List", "Tuple", "Dictionary", "Set"], a:2, e:"dict maps keys to values."},
+    {q:"Q41. print(len('Programming'))", o:["10", "11", "12", "9"], a:1, e:"Counts characters including spaces."},
+    {q:"Q42. SQL clause to sort?", o:["GROUP BY", "ORDER BY", "HAVING", "DISTINCT"], a:1, e:"ORDER BY handles sorting."},
+    {q:"Q43. Sockets?", o:["Network comms", "Database storage", "OS memory", "Remote SQL"], a:0, e:"Endpoints for two-way system communication."},
+    {q:"Q44. Armstrong number?", o:["123", "153", "234", "3712"], a:1, e:"1^3 + 5^3 + 3^3 = 153."},
+    {q:"Q45. Remove dict item?", o:["pop()", "append", "extend", "insert"], a:0, e:"pop(key) removes item and returns value."},
+    {q:"Q46. SQL revoke permission?", o:["REMOVE", "REVOKE", "DENY", "DELETE"], a:1, e:"REVOKE is used to withdraw rights."},
+    {q:"Q47. Keyword for class?", o:["object", "define", "class", "struct"], a:2, e:"class ClassName: ..."},
+    {q:"Q48. x=[1,2,3]; print(x[-1])", o:["1", "2", "3", "Error"], a:2, e:"-1 index refers to the last element."},
+    {q:"Q49. Immutable objects?", o:["Cannot change after creation", "Less memory", "Support append", "Hash tables"], a:0, e:"Content cannot be altered post-instantiation."},
+    {q:"Q50. SQL highest aggregate?", o:["MIN", "SUM", "AVG", "MAX"], a:3, e:"MAX() returns the largest value."},
+
+    // --- PART 2 (51-100) ---
+    {q:"Q51. Query for ascending alphabetical names?", o:["SORT ASC", "ORDER ASC", "ORDER BY name ASC", "GROUP BY ASC"], a:2, e:"Standard syntax is ORDER BY column ASC."},
+    {q:"Q52. Prevent duplicates in a column?", o:["CHECK", "UNIQUE", "DEFAULT", "INDEX"], a:1, e:"UNIQUE ensures distinct values."},
+    {q:"Q53. SELECT MIN(salary) FROM employee;", o:["Average", "First record", "Smallest salary", "Total"], a:2, e:"MIN() finds the lowest numeric value."},
+    {q:"Q54. JOIN for all rows from both including unmatched?", o:["INNER", "LEFT", "FULL OUTER", "CROSS"], a:2, e:"FULL OUTER includes matching and non-matching rows from both."},
+    {q:"Q55. Modify table structure?", o:["UPDATE", "ALTER", "MODIFY", "CHANGE"], a:1, e:"ALTER TABLE is used for schema changes."},
+    {q:"Q56. Count employees department-wise?", o:["SELECT dept, count", "GROUP BY department", "ORDER BY department", "HAVING count"], a:1, e:"Aggregates with non-aggregates requires GROUP BY."},
+    {q:"Q57. SQL clause to remove duplicate output rows?", o:["UNIQUE", "FILTER", "DISTINCT", "HAVING"], a:2, e:"DISTINCT filters result set duplicates."},
+    {q:"Q58. Salary between 30000 and 50000?", o:["IN 30-50", "BETWEEN 30000 AND 50000", "HAVING", "GROUP BY"], a:1, e:"BETWEEN is inclusive in most dialects."},
+    {q:"Q59. Purpose of normalization?", o:["Increase duplicates", "Reduce redundancy and improve consistency", "Combine tables", "Remove relations"], a:1, e:"Normalization organizes data to reduce anomalies."},
+    {q:"Q60. FOREIGN KEY syntax?", o:["FOREIGN KEY(cid) REFERENCES parent(id)", "LINK cid", "cid FOREIGN", "cid CONNECT"], a:0, e:"Requires a reference to the parent table primary key."},
+    {q:"Q61. print(2 ** 3)", o:["6", "8", "9", "23"], a:1, e:"** is the exponent operator."},
+    {q:"Q62. Function string to integer?", o:["str()", "int()", "float()", "bool()"], a:1, e:"int() performs the numeric cast."},
+    {q:"Q63. x = [1,2,3]; print(x[1])", o:["1", "2", "3", "Error"], a:1, e:"0-based indexing: index 1 is value 2."},
+    {q:"Q64. About sets?", o:["Preserve order", "Allow duplicates", "Store unique unordered elements", "Same as tuples"], a:2, e:"Sets ensure uniqueness via hashing."},
+    {q:"Q65. Exit loop immediately?", o:["continue", "stop", "break", "pass"], a:2, e:"break terminates the loop instantly."},
+    {q:"Q66. print(len([1,2,[3,4]]))", o:["2", "3", "4", "5"], a:1, e:"Nested collections count as one element."},
+    {q:"Q67. String to uppercase?", o:["capitalize", "title", "upper", "casefold"], a:2, e:"upper() returns a new uppercase string."},
+    {q:"Q68. print(10 % 3)", o:["3", "1", "0", "10"], a:1, e:"Modulus returns the remainder: 1."},
+    {q:"Q69. Function for user input?", o:["read", "scan", "input", "get"], a:2, e:"input() captures terminal input."},
+    {q:"Q70. for i in range(3): print(i)", o:["1 2 3", "0 1 2", "0 1 2 3", "1 2"], a:1, e:"range(n) starts at 0 and ends at n-1."},
+    {q:"Q71. Mutable objects explanation?", o:["Identity changes", "Contents can be modified after creation", "Reference fixed", "Fixed values"], a:1, e:"Mutability allows in-place updates."},
+    {q:"Q72. Palindrome logic?", o:["Factorial check", "Compare original with reverse", "Square root", "ASCII"], a:1, e:"x == x[::-1] logic."},
+    {q:"Q73. SQL sum of columns?", o:["COUNT", "MAX", "SUM", "AVG"], a:2, e:"SUM() aggregates a numeric sum."},
+    {q:"Q74. x = {'a':1}; print(x.keys())", o:["Values", "dict_keys(['a'])", "['a']", "Error"], a:1, e:"keys() returns a view object of keys."},
+    {q:"Q75. Keyword for exceptions?", o:["catch", "except", "final", "throw"], a:1, e:"try/except blocks are used."},
+    {q:"Q76. SQL search for patterns?", o:["MATCH", "SEARCH", "LIKE", "FIND"], a:2, e:"LIKE supports wildcard matching."},
+    {q:"Q77. Multi-character wildcard in SQL?", o:["_", "%", "*", "#"], a:1, e:"% is the wildcard for 0+ characters."},
+    {q:"Q78. print(bool(' '))", o:["False", "True", "None", "Error"], a:1, e:"A string with a space is not empty."},
+    {q:"Q79. File mode appends?", o:["'r'", "'w'", "'a'", "'x'"], a:2, e:"'a' for append."},
+    {q:"Q80. Filter rows BEFORE grouping?", o:["HAVING", "ORDER BY", "WHERE", "DISTINCT"], a:2, e:"WHERE applies to individual rows before GROUP BY."},
+    {q:"Q81. Python collection - no duplicates?", o:["List", "Tuple", "Set", "Dictionary"], a:2, e:"Sets ensure items are unique."},
+    {q:"Q82. x=[1,2,3]; x.remove(2); print(x)", o:["[1,2,3]", "[1,3]", "[2,3]", "Error"], a:1, e:"remove() deletes the specific value."},
+    {q:"Q83. Same method name, different behavior?", o:["Encapsulation", "Polymorphism", "Inheritance", "Abstraction"], a:1, e:"Polymorphism = many forms."},
+    {q:"Q84. Name starts with 'A'?", o:["WHERE name='A%'", "WHERE name LIKE 'A%'", "HAVING", "GROUP BY"], a:1, e:"LIKE with A% wildcard."},
+    {q:"Q85. About tuples?", o:["Appendable", "Modify items", "Faster and immutable", "No duplicates"], a:2, e:"Immutability allows better memory performance."},
+    {q:"Q86. print(type({}))", o:["set", "tuple", "dict", "list"], a:2, e:"Empty curly braces default to dict."},
+    {q:"Q87. SQL insert records?", o:["UPDATE", "CREATE", "INSERT", "ALTER"], a:2, e:"INSERT INTO is the standard."},
+    {q:"Q88. About recursion?", o:["No base condition", "Constant memory", "Call themselves repeatedly", "Hardware replace"], a:2, e:"Recursion is when a function calls itself."},
+    {q:"Q89. JOIN table with itself?", o:["CROSS", "SELF", "FULL", "NATURAL"], a:1, e:"SELF JOIN uses aliases for the same table."},
+    {q:"Q90. print('Hello'.lower())", o:["HELLO", "hello", "Hello", "Error"], a:1, e:"lower() returns all characters as lowercase."},
+    {q:"Q91. SQL update existing rows?", o:["MODIFY", "CHANGE", "UPDATE", "ALTER"], a:2, e:"UPDATE ... SET ... WHERE."},
+    {q:"Q92. Logical AND in Python?", o:["&&", "&", "and", "AND"], a:2, e:"Python uses keywords for logic."},
+    {q:"Q93. Mandatory with HAVING?", o:["DISTINCT", "GROUP BY", "ORDER BY", "LIMIT"], a:1, e:"HAVING needs grouped groups to filter."},
+    {q:"Q94. x=[1,2]; y=x; y.append(3); print(x)", o:["[1,2]", "[1,2,3]", "[3]", "Error"], a:1, e:"y and x refer to the same object."},
+    {q:"Q95. Deep copy description?", o:["Only outer duplicate", "Independent nested duplication", "Transfer references", "Stack allocation"], a:1, e:"Deep copy creates full clones of nested structures."},
+    {q:"Q96. SELECT keyword for no duplicates?", o:["FILTER", "DISTINCT", "UNIQUE", "REMOVE"], a:1, e:"SELECT DISTINCT..."},
+    {q:"Q97. Anonymous functions in Python?", o:["def", "lambda", "func", "yield"], a:1, e:"lambda args: expression."},
+    {q:"Q98. SQL function counts non-nulls?", o:["SUM", "AVG", "COUNT(column)", "MAX"], a:2, e:"COUNT(col) ignores NULL values."},
+    {q:"Q99. Python memory management?", o:["Manual", "Reference counting & GC", "Stack only", "No deletion"], a:1, e:"Uses Reference Counting + Cycle Detection (GC)."},
+    {q:"Q100. Concept for network programs?", o:["Regex", "Socket Programming", "File", "Recursion"], a:1, e:"Socket API for IP/TCP comms."},
+
+    // --- PART 3 (101-150) ---
+    {q:"Q101. Primary role of HAVING in avg salary query?", o:["Filters rows before grouping", "Filters grouped results after aggregate computation", "Sorts grouped records", "Removes duplicate names"], a:1, e:"HAVING operates on aggregated results."},
+    {q:"Q102. Find employees earning more than overall average?", o:["WHERE salary > AVG", "HAVING salary > AVG", "WHERE salary > (SELECT AVG...)", "SELECT AVG"], a:2, e:"Aggregates in WHERE require subqueries."},
+    {q:"Q103. JOIN for unmatched rows from both sides?", o:["INNER", "LEFT", "FULL OUTER", "CROSS"], a:2, e:"FULL OUTER preserves all rows."},
+    {q:"Q104. Purpose of indexes?", o:["Reduce storage", "Reduce row scanning/Performance", "Normalize tables", "Prevent duplicates"], a:1, e:"Indexes allow jumping to data rather than scanning whole tables."},
+    {q:"Q105. Update salary by 10% for IT dept?", o:["UPDATE employee SET sal = sal*1.10 WHERE dept='IT'", "MODIFY", "ALTER", "INSERT"], a:0, e:"UPDATE/SET syntax."},
+    {q:"Q106. About TRUNCATE?", o:["Individually logged", "Faster than DELETE for whole tables", "Preserves transaction row logs", "Uses WHERE"], a:1, e:"TRUNCATE is a high-speed bulk operation."},
+    {q:"Q107. Handle NULL values?", o:["REPLACE", "COALESCE", "CONCAT", "ROUND"], a:1, e:"COALESCE() returns first non-null argument."},
+    {q:"Q108. Find duplicate names query?", o:["GROUP BY name HAVING COUNT(*) > 1", "DISTINCT name WHERE", "duplicate(name)", "ORDER BY"], a:0, e:"Standard logic to detect non-unique entries."},
+    {q:"Q109. Remove partial dependency normalization?", o:["1NF", "2NF", "3NF", "BCNF"], a:1, e:"2NF handles partial key dependency."},
+    {q:"Q110. Delete salary < 20000?", o:["DELETE FROM emp WHERE salary < 20000", "REMOVE", "TRUNCATE", "DROP"], a:0, e:"Standard DML DELETE."},
+    {q:"Q111. x = [1,2,3]; print(x[::-1])", o:["[1,2,3]", "[3,2,1]", "Error", "[1,3,2]"], a:1, e:"Reverse slicing is universal in sequences."},
+    {q:"Q112. About dict keys?", o:["Must be mutable", "Cannot store lists", "Must be hashable/immutable", "Python 2 only order"], a:2, e:"Keys must have a fixed hash value."},
+    {q:"Q113. x=[1,2,3]; y=x.copy(); y.append(4); print(x)", o:["[1,2,3]", "[1,2,3,4]", "[4]", "Error"], a:0, e:"copy() is shallow, top-level change to y doesn't affect x."},
+    {q:"Q114. Remove whitespace from both string ends?", o:["trim()", "strip()", "remove()", "clean()"], a:1, e:"strip() handles both ends."},
+    {q:"Q115. print(list(range(2,10,2)))", o:["[2,4,6,8]", "[2,3,4,5,6,7,8,9]", "[2,4,6,8,10]", "[1,3,5,7,9]"], a:0, e:"Start=2, Step=2, Stop=10 (exclusive)."},
+    {q:"Q116. About deep copy?", o:["Shared nested objects", "Independently duplicated nested structure", "Immutable only", "Prevents memory"], a:1, e:"Deep copy creates full clones of the whole object tree."},
+    {q:"Q117. x = 'Python'; print(x[1:4])", o:["Pyt", "yth", "ytho", "tho"], a:1, e:"Index 1 (inclusive) to 4 (exclusive)."},
+    {q:"Q118. OOP implementation hiding?", o:["Polymorphism", "Inheritance", "Abstraction", "Aggregation"], a:2, e:"Abstraction hides complex details behind simple interfaces."},
+    {q:"Q119. x={1,2,3}; x.add(2); print(x)", o:["{1,2,3,2}", "{1,2,3}", "Error", "{2}"], a:1, e:"Sets are unique collections."},
+    {q:"Q120. About recursion truth?", o:["Must reach base condition", "Replaces stack memory", "Iterative execution", "No extra memory"], a:0, e:"Base condition is the 'exit' to prevent stack overflow."},
+    {q:"Q121. Shallow vs Deep Copy?", o:["Deep shares references", "Deep duplicates nested independently", "Identical behavior", "Deep removes mutable"], a:1, e:"Shallow only duplicates the top-level container."},
+    {q:"Q122. SQL clause executes first logically?", o:["ORDER BY", "HAVING", "WHERE", "SELECT"], a:2, e:"WHERE filters source rows before grouping/sorting."},
+    {q:"Q123. Email regex pattern?", o:["[0-9]+@", "\\w+@\\w+\\.\\w+", "[A-Z]+", "\\d+\\w+"], a:1, e:"Captures basic user@domain.ext format."},
+    {q:"Q124. print('abc'.isalpha())", o:["False", "True", "Error", "None"], a:1, e:"Checks if all chars are in the alphabet."},
+    {q:"Q125. Safest full-row removal with rollback?", o:["DROP", "DELETE", "TRUNCATE", "REMOVE"], a:1, e:"DELETE is DML and transactional."},
+    {q:"Q126. x = [10,20,30]; print(sum(x))", o:["3", "60", "102030", "Error"], a:1, e:"Adds all numeric elements."},
+    {q:"Q127. JOIN within the same table?", o:["CROSS", "SELF", "FULL", "NATURAL"], a:1, e:"Requires column aliases for comparison."},
+    {q:"Q128. x = (1,2,3); print(x.count(2))", o:["0", "1", "2", "Error"], a:1, e:"Tuples support count() method."},
+    {q:"Q129. SQL current date function (MySQL)?", o:["CURDATE()", "TODAY()", "DATE()", "NOWDATE()"], a:0, e:"CURDATE() is specific to MySQL."},
+    {q:"Q130. Python memory management?", o:["Stack only", "Automatic GC", "No cyclic support", "Immediate deletion"], a:1, e:"Garbage Collector handles unreachable heap objects."},
+    {q:"Q131. Top 3 highest salaries?", o:["LIMIT 3", "ORDER BY salary DESC LIMIT 3", "TOP 3", "MAX LIMIT 3"], a:1, e:"Requires sorting descending first."},
+    {q:"Q132. Skip current loop iteration?", o:["break", "stop", "continue", "pass"], a:2, e:"continue jumps to the top of the loop for the next cycle."},
+    {q:"Q133. Ensure related records valid?", o:["Referential Integrity", "Atomicity", "Normalization", "Indexing"], a:0, e:"Usually enforced via Foreign Keys."},
+    {q:"Q134. x = 'hello'; print(x.replace('l','L'))", o:["heLLo", "hELLo", "hello", "Error"], a:0, e:"Returns a new string with replacements."},
+    {q:"Q135. Names end with 'n'?", o:["LIKE '%n'", "name='n%'", "HAVING", "GROUP BY"], a:0, e:"% is the leading wildcard."},
+    {q:"Q136. File handling truth?", o:["Closing unnecessary", "Close to release resources", "Reading deletes file", "Cannot reuse"], a:1, e:"File handles are limited OS resources."},
+    {q:"Q137. Merge results and remove duplicates?", o:["MERGE", "UNION", "JOIN", "INTERSECT"], a:1, e:"UNION filters duplicates; UNION ALL does not."},
+    {q:"Q138. print(5 == 5.0)", o:["False", "True", "Error", "None"], a:1, e:"Value equality across numeric types is True."},
+    {q:"Q139. Command for user privileges?", o:["REVOKE", "GRANT", "ACCESS", "ALLOW"], a:1, e:"GRANT [rights] TO [user]."},
+    {q:"Q140. Tuple as dict key?", o:["Mutable/resized", "Immutable/hashable", "Remove duplicates", "Append supported"], a:1, e:"Only hashable types can be dict keys."},
+    {q:"Q141. SQL Limit returned rows?", o:["FETCH", "LIMIT", "RANGE", "TOP"], a:1, e:"LIMIT [offset], [count]."},
+    {q:"Q142. print(bool(0))", o:["True", "False", "Error", "None"], a:1, e:"Zero is the fundamental 'False' integer."},
+    {q:"Q143. SQL string to uppercase?", o:["CAPITAL", "UPPER", "TOUPPER", "CASEUP"], a:1, e:"UPPER() is standard ANSI SQL."},
+    {q:"Q144. x = [1,2]; print(x*2)", o:["[1,2,1,2]", "[2,4]", "[1,1,2,2]", "Error"], a:0, e:"Repetition operator for lists."},
+    {q:"Q145. SQL remove granted privileges?", o:["REMOVE", "REVOKE", "DENY", "DELETE"], a:1, e:"REVOKE [rights] FROM [user]."},
+    {q:"Q146. Polymorphism definition?", o:["Behavior depends on context", "Hide internals", "Child inherits parent", "Private attributes"], a:0, e:"One interface, multiple forms."},
+    {q:"Q147. Combine rows vertically?", o:["JOIN", "UNION", "GROUP BY", "ORDER BY"], a:1, e:"UNION stacks result sets."},
+    {q:"Q148. x = {'a':1}; print('a' in x)", o:["False", "True", "Error", "None"], a:1, e:"Membership 'in' for dicts checks keys."},
+    {q:"Q149. Permanent removal of table structure?", o:["DELETE", "TRUNCATE", "DROP", "ALTER"], a:2, e:"DROP destroys the schema object."},
+    {q:"Q150. Essential for chat apps?", o:["Regex", "Socket programming", "File handling", "Recursion"], a:1, e:"Real-time byte streams across ports."},
+
+    // --- PART 4 & 5 (151-250: Medium/Hard Combined) ---
+    {q:"Q151. Third highest salary query?", o:["MAX salary < (MAX)", "WHERE salary < (SELECT MAX salary WHERE < (SELECT MAX))", "LIMIT 3", "MIN GROUP BY"], a:1, e:"Requires finding values less than the top two maxima."},
+    {q:"Q152. About clustered indexes?", o:["Physical storage order", "Require duplicates", "No primary key", "Remove scans"], a:0, e:"A table can have only one clustered index (physically ordered)."},
+    {q:"Q153. Dept avg > company avg?", o:["GROUP BY ... HAVING AVG > (SELECT AVG...)", "WHERE AVG > ...", "WHERE sal > sal", "ORDER BY"], a:0, e:"Aggregated filtering logic."},
+    {q:"Q154. Most efficient JOIN for matching only?", o:["FULL", "LEFT", "INNER", "CROSS"], a:2, e:"INNER is the least resource-heavy for simple matching."},
+    {q:"Q155. Remove transitive dependency?", o:["1NF", "2NF", "3NF", "BCNF"], a:2, e:"3NF: Non-key attributes depend only on the PK."},
+    {q:"Q156. Count dept with > 3 employees?", o:["WHERE count > 3", "GROUP BY ... HAVING COUNT > 3", "ORDER BY", "HAVING dept > 3"], a:1, e:"Aggregate filter after group."},
+    {q:"Q157. SQL operation benefitting from indexing?", o:["Bulk insert", "Searching via WHERE", "Dropping table", "Duplicate schema"], a:1, e:"Increases search lookup speed."},
+    {q:"Q158. Find duplicate salaries?", o:["GROUP BY sal HAVING COUNT(*) > 1", "DISTINCT WHERE > 1", "duplicate()", "ORDER BY"], a:0, e:"Duplicates are groups with count > 1."},
+    {q:"Q159. Transaction truth?", o:["Guarantees partial", "Follows ACID", "No concurrency", "Prevents rollback"], a:1, e:"ACID: Atomicity, Consistency, Isolation, Durability."},
+    {q:"Q160. Combine results + preserve duplicates?", o:["UNION", "UNION ALL", "MERGE", "COMBINE"], a:1, e:"UNION ALL skips the duplicate removal step."},
+    {q:"Q161. x = [[1,2],[3,4]]; print(x[1][0])", o:["1", "2", "3", "4"], a:2, e:"Outer index 1 is [3,4], Inner index 0 is 3."},
+    {q:"Q162. About Python lists?", o:["Immutable", "Heterogeneous support", "Automatic unique", "Fixed allocation"], a:1, e:"Lists can contain mixed data types."},
+    {q:"Q163. x = [1,2,3]; print(x.pop())", o:["1", "2", "3", "Error"], a:2, e:"pop() without index is LIFO (removes last)."},
+    {q:"Q164. Return dict values?", o:["values()", "items()", "keys()", "get()"], a:0, e:"Returns dict_values view."},
+    {q:"Q165. print('Python'.find('th'))", o:["0", "1", "2", "-1"], a:2, e:"Substrings: P(0), y(1), t(2)."},
+    {q:"Q166. Tuple accuracy?", o:["More memory than lists", "Immutable and hashable", "Allow append", "Dynamic resize"], a:1, e:"Tuples are lighter and hashable (if elements are too)."},
+    {q:"Q167. print(2 in [1,2,3])", o:["False", "True", "Error", "None"], a:1, e:"Checks for membership."},
+    {q:"Q168. About generators?", o:["Stored in memory", "Produce lazily using yield", "Same as tuples", "Remove loops"], a:1, e:"Efficiency: yield returns one item at a time."},
+    {q:"Q169. type(lambda x: x+1)", o:["function", "lambda", "method", "generator"], a:0, e:"Lambdas are function objects."},
+    {q:"Q170. About Python sets?", o:["Preserve duplicates", "Indexing supported", "Unordered unique values", "Immutable always"], a:2, e:"Sets use hashing for uniqueness, no order guaranteed."},
+    {q:"Q171. Encapsulation explanation?", o:["Bind data/methods and restrict access", "Multiple inheritance", "Recursion", "Independent blocks"], a:0, e:"Privacy through bundling."},
+    {q:"Q172. Dept NOT IT?", o:["WHERE department <> 'IT'", "HAVING dept != IT", "GROUP BY <>", "ORDER BY"], a:0, e:"<> is standard ANSI for 'Not Equal'."},
+    {q:"Q173. x='banana'; print(x.count('a'))", o:["1", "2", "3", "6"], a:2, e:"b-A-n-A-n-A (3 occurrences)."},
+    {q:"Q174. Executed last logically?", o:["WHERE", "GROUP BY", "ORDER BY", "HAVING"], a:2, e:"Order by is the final presentation step."},
+    {q:"Q175. Mutable object truth?", o:["Cannot change", "Modify without changing identity", "Always hashable", "No nested objects"], a:1, e:"List ID stays same when appending."},
+    {q:"Q176. SQL round decimal?", o:["CEIL", "ROUND", "FLOOR", "ABS"], a:1, e:"ROUND(value, decimals)."},
+    {q:"Q177. [i*i for i in range(3)]", o:["[1,4,9]", "[0,1,4]", "[0,1,4,9]", "[0,2,4]"], a:1, e:"0^2, 1^2, 2^2."},
+    {q:"Q178. PRIMARY KEY truth?", o:["Allow NULL", "Uniquely identify rows", "Duplicate for optimization", "Numeric only"], a:1, e:"Ensures each row is reachable and distinct."},
+    {q:"Q179. x={'a':1}; print(x.get('b',0))", o:["Error", "None", "0", "b"], a:2, e:"get() fallback value if key missing."},
+    {q:"Q180. Abstraction truth?", o:["Show details", "Hide complexity/show essentials", "Duplicate methods", "Prevent inheritance"], a:1, e:"Focus on interface over internal mechanics."},
+    {q:"Q181. Salaries descending?", o:["ORDER BY sal DESC", "GROUP BY", "HAVING", "DESC()"], a:0, e:"DESC keyword for high-to-low."},
+    {q:"Q182. Python inheritance syntax?", o:["inherits", "extends", "Parent in parentheses", "derive"], a:2, e:"class Child(Parent): ..."},
+    {q:"Q183. Improve search performance?", o:["Normalization", "Indexing", "Transactions", "Rollbacks"], a:1, e:"B-Trees enable logarithmic search times."},
+    {q:"Q184. x=[1,2]; y=x[:]; y.append(3); print(x)", o:["[1,2]", "[1,2,3]", "[3]", "Error"], a:0, e:"Slice creates a new object copy."},
+    {q:"Q185. Retrieve NULL salary?", o:["= NULL", "IS NULL", "HAVING NULL", "GROUP BY"], a:1, e:"NULL is state, not value; requires IS operator."},
+    {q:"Q186. Regex truth?", o:["Pattern matching", "Modify memory", "Replace loops", "Numeric only"], a:0, e:"Sequence matching engine."},
+    {q:"Q187. SQL Aggregate ignoring NULL?", o:["COUNT(col)", "DISTINCT", "ORDER BY", "LIMIT"], a:0, e:"COUNT(*) includes NULLs, but COUNT(col) skips them."},
+    {q:"Q188. type({1,2,3})", o:["dict", "tuple", "set", "list"], a:2, e:"Braces with single values = set."},
+    {q:"Q189. All or nothing transaction?", o:["Consistency", "Isolation", "Atomicity", "Durability"], a:2, e:"Atomicity = Indivisible unit."},
+    {q:"Q190. Open files?", o:["file", "open", "fopen", "read"], a:1, e:"Standard built-in function."},
+    {q:"Q191. Max salary dept-wise?", o:["GROUP BY department", "WHERE department", "HAVING MAX", "ORDER BY"], a:0, e:"Aggregating by a specific attribute."},
+    {q:"Q192. Tuple memory truth?", o:["Less than lists", "Dynamic resize", "Allow append", "Remove duplicates"], a:0, e:"Tuples are strictly smaller because they are static."},
+    {q:"Q193. JOIN rows without right match?", o:["INNER", "LEFT", "CROSS", "FULL"], a:1, e:"LEFT OUTER JOIN includes unmatched left rows."},
+    {q:"Q194. print('123'.isdigit())", o:["False", "True", "Error", "None"], a:1, e:"Returns True if all chars are 0-9."},
+    {q:"Q195. Rename output column?", o:["AS", "RENAME", "MODIFY", "LABEL"], a:0, e:"Aliases use the AS keyword."},
+    {q:"Q196. Function in functions?", o:["Nested functions", "Encapsulation", "Recursion", "Generators"], a:0, e:"Python functions are first-class citizens."},
+    {q:"Q197. Create indexes statement?", o:["BUILD", "CREATE INDEX", "MAKE", "ALTER"], a:1, e:"CREATE INDEX name ON table(col)."},
+    {q:"Q198. print(min([5,2,8]))", o:["8", "5", "2", "Error"], a:2, e:"Finds the minimum numeric value."},
+    {q:"Q199. Recover committed after crash?", o:["Atomicity", "Durability", "Isolation", "Consistency"], a:1, e:"Changes persist through WAL/Logging."},
+    {q:"Q200. Practical for chat apps?", o:["Socket programming", "Regex", "File", "Recursion"], a:0, e:"Network-level binary transfer."},
+
+    // --- PART 6 (201-300: Hard Level Core) ---
+    {q:"Q201. Salary > every employee in dept 10?", o:["WHERE salary > ALL(...)", "WHERE salary > ANY", "GROUP BY", "HAVING"], a:0, e:"> ALL requires being higher than the maximum in that set."},
+    {q:"Q202. Multi-column filter frequently performance?", o:["Single-column indexes", "Composite indexes", "Full table scans", "Removing indexes"], a:1, e:"Composite indexes (Col1, Col2) optimize simultaneous filtering."},
+    {q:"Q203. Correlated subqueries truth?", o:["Execute once only", "Reference columns from outer query", "Store results", "Cannot appear in WHERE"], a:1, e:"They run once for every row in the outer query."},
+    {q:"Q204. Duplicate records on name/salary?", o:["GROUP BY name, salary HAVING COUNT > 1", "DISTINCT name", "duplicate()", "ORDER BY"], a:0, e:"Finding occurrences for the exact pair."},
+    {q:"Q205. Coverage index benefit?", o:["Retrieving only indexed columns", "Dropping schema", "Rollback exclusively", "INSERT-heavy"], a:0, e:"Covering = data found in index, no table read needed."},
+    {q:"Q206. ACID accuracy?", o:["Isolation permanent", "Durability survive crashes", "Atomicity partial", "Consistency remove constraints"], a:1, e:"Committed work must survive power loss."},
+    {q:"Q207. Highest salary in each dept?", o:["GROUP BY dept_id", "salary = (SELECT MAX... WHERE dept=outer.dept)", "ORDER BY", "HAVING MAX"], a:1, e:"Correlated subquery to find individual maxes."},
+    {q:"Q208. Normalization accuracy?", o:["Always improves query", "Reduces redundancy/Increases joins", "Removes indexing", "Eliminates duplicates physically"], a:1, e:"The more tables, the more JOIN overhead."},
+    {q:"Q209. Retain duplicates merging?", o:["UNION", "UNION ALL", "DISTINCT", "MERGE"], a:1, e:"UNION ALL is faster because it does not deduplicate."},
+    {q:"Q210. Slows INSERT operations?", o:["Too few indexes", "Excessive indexes", "Clustered index", "Foreign keys"], a:1, e:"Every index must be updated on every write."},
+    {q:"Q211. x=[[1,2],[3,4]]; y=x.copy(); y[0][0]=99; print(x)", o:["Original unchanged", "[[99,2],[3,4]]", "Truncated", "Error"], a:1, e:"Shallow copy shares the internal list references."},
+    {q:"Q212. Python memory management truth?", o:["Manual only", "Reference counting & GC", "Prevent cycles", "Stack only"], a:1, e:"Automatic management via Ref counts + Garbage collector."},
+    {q:"Q213. def func(a=[]): a.append(1); return a\nprint(func()); print(func())", o:["[1], [1]", "[1], [1,1]", "[], [1]", "Error"], a:1, e:"Mutable default args are instantiated only once."},
+    {q:"Q214. Generator truth?", o:["Eager evaluation", "Lazy evaluation using yield", "Cannot iterate", "Replace recursion"], a:1, e:"Generators save memory by not holding whole sets."},
+    {q:"Q215. Generator x = (i*i...); print(next(x)); print(next(x))", o:["0, 1", "1, 4", "0, 4", "Error"], a:0, e:"Generator yields the squares of 0 then 1."},
+    {q:"Q216. Same interface, different implementation OOP?", o:["Encapsulation", "Polymorphism", "Inheritance", "Aggregation"], a:1, e:"Method overriding is runtime polymorphism."},
+    {q:"Q217. print({1,2,3} & {2,3,4})", o:["{1,4}", "{2,3}", "{1,2,3,4}", "Error"], a:1, e:"& is the intersection operator."},
+    {q:"Q218. Decorator truth?", o:["Modify behavior dynamically", "Replace original memory", "Recursive only", "No arguments"], a:0, e:"Functions that return other functions with added logic."},
+    {q:"Q219. x=[1,2,3]; print(x[-2])", o:["1", "2", "3", "Error"], a:1, e:"Second from the end."},
+    {q:"Q220. Python set accuracy?", o:["Maintain insertion order", "Hashing for testing efficiency", "Allow duplicates", "Direct slicing"], a:1, e:"Sets prioritize lookup speed O(1) over order."},
+    {q:"Q221. Deep vs Shallow mutable?", o:["Shallow duplicates independently", "Deep creates independent nested structures", "Identical", "Deep removes ref"], a:1, e:"Deep copy iterates through every level."},
+    {q:"Q222. Salary > dept average?", o:["WHERE salary > (SELECT AVG...WHERE dept=outer.dept)", "WHERE salary > AVG", "GROUP BY salary", "HAVING sal"], a:0, e:"Requires correlated aggregate check."},
+    {q:"Q223. Regex 10-digit only?", o:["\\d+", "^\\d{10}$", "[0-9]*", "\\w{10}"], a:1, e:"Anchors ensure nothing else surrounds the digits."},
+    {q:"Q224. x=[1,2,3]; print(id(x) == id(x))", o:["False", "True", "Error", "None"], a:1, e:"Object identity check against itself is always True."},
+    {q:"Q225. Indexing accuracy?", o:["Always improve INSERT", "Speed reads/Slow writes", "Eliminate optimization", "Constant time universal"], a:1, e:"Tradeoff between read speed and disk write overhead."},
+    {q:"Q226. print(bool('False'))", o:["False", "True", "None", "Error"], a:1, e:"Strings with text are Truthy, regardless of context."},
+    {q:"Q227. Prevent dirty reads?", o:["Atomicity", "Isolation", "Durability", "Consistency"], a:1, e:"Isolation levels (Read Committed/Serializable)."},
+    {q:"Q228. x={1,2,3}; x.remove(2); print(x)", o:["{1,2,3}", "{1,3}", "{2}", "Error"], a:1, e:"remove() is an in-place mutation."},
+    {q:"Q229. Salary same as John?", o:["WHERE salary = (SELECT salary WHERE name='John')", "GROUP BY John", "HAVING salary='John'", "ORDER BY"], a:0, e:"Subquery retrieves the scalar comparison value."},
+    {q:"Q230. Iterators truth?", o:["Store all in memory", "Implement __next__", "Random indexing", "Prevent lazy"], a:1, e:"The iteration protocol: __iter__ and __next__."},
+    {q:"Q231. Dept with no employees?", o:["LEFT JOIN WHERE e.id IS NULL", "GROUP BY name", "HAVING ID IS NULL", "ORDER BY"], a:0, e:"Identifies 'orphan' parent rows."},
+    {q:"Q232. print([i for i in range(5) if i%2==0])", o:["[1,3,5]", "[0,2,4]", "[2,4]", "Error"], a:1, e:"Even number filter."},
+    {q:"Q233. Valid parent/child relations?", o:["Referential Integrity", "Atomicity", "Indexing", "Denormalization"], a:0, e:"Foreign Keys enforce this."},
+    {q:"Q234. Python GIL truth?", o:["True parallel bytecode", "Restrict simultaneous bytecode threads", "Remove concurrency", "Multiprocessing only"], a:1, e:"Global Interpreter Lock allows only 1 thread to run bytecode at once."},
+    {q:"Q235. Salary not NULL?", o:["!= NULL", "IS NOT NULL", "HAVING sal", "GROUP BY"], a:1, e:"IS NOT NULL is the correct SQL predicate."},
+    {q:"Q236. print((lambda x: x*2)(5))", o:["5", "10", "25", "Error"], a:1, e:"Lambda call with argument 5."},
+    {q:"Q237. Reduce repeated execution cost?", o:["Full scans", "Query caching", "Removing indexes", "Denormalization"], a:1, e:"Caching stores query result sets for reuse."},
+    {q:"Q238. Python exceptions truth?", o:["Terminate permanently", "try-except handle gracefully", "Syntax parsing only", "finally errors only"], a:1, e:"Runtime errors can be caught and handled."},
+    {q:"Q239. JOIN Cartesian?", o:["INNER", "CROSS", "LEFT", "FULL"], a:1, e:"N x M row results."},
+    {q:"Q240. x=[1,2,3]; print(x is x[:])", o:["True", "False", "Error", "None"], a:1, e:"x[:] creates a new list object with a new identity."},
+    {q:"Q241. DB valid before/after transaction?", o:["Atomicity", "Consistency", "Isolation", "Durability"], a:1, e:"Consistency ensures constraints are met."},
+    {q:"Q242. Dict accuracy?", o:["Keys mutable", "Lookup efficient via hashing", "Accidental order", "No nesting"], a:1, e:"O(1) average lookup time."},
+    {q:"Q243. Salary between dept min and max?", o:["WHERE salary BETWEEN (SELECT MIN...) AND (SELECT MAX...)", "GROUP BY dept", "HAVING sal", "ORDER BY"], a:0, e:"Inclusive range based on sub-aggregates."},
+    {q:"Q244. Functional lazy iteration?", o:["Lists", "Generators", "Tuples", "Dicts"], a:1, e:"Generators yield items sequentially without full instantiation."},
+    {q:"Q245. SQL length of string?", o:["COUNT", "LENGTH", "SIZE", "CHARCOUNT"], a:1, e:"LENGTH() or LEN() depends on DBMS."},
+    {q:"Q246. x=[1,2,3]; print(x == [1,2,3])", o:["False", "True", "Error", "None"], a:1, e:"Value equality (==) vs Identity (is)."},
+    {q:"Q247. Speed up JOIN?", o:["Remove FK", "Index JOIN columns", "CROSS JOIN only", "Flat files"], a:1, e:"Primary and Foreign Keys should be indexed."},
+    {q:"Q248. Multiprocessing truth?", o:["Bypass GIL", "Identical memory", "Prevent parallel", "Recursive only"], a:0, e:"Separate processes have separate GILs."},
+    {q:"Q249. Earning highest salary overall?", o:["WHERE salary = (SELECT MAX...)", "GROUP BY MAX", "HAVING MAX", "ORDER BY"], a:0, e:"Scalar subquery comparison."},
+    {q:"Q250. Scaling distributed apps?", o:["Socket programming", "File handling", "Regex", "Recursion"], a:0, e:"Foundation of networked cluster comms."},
+    {q:"Q251. Salary > at least one in dept 20?", o:["> ALL", "> ANY", "GROUP BY", "ORDER BY"], a:1, e:"> ANY finds if at least one record satisfies."},
+    {q:"Q252. Text searching indexes?", o:["Clustered", "Full-text", "Composite", "Hash"], a:1, e:"Full-text indexes optimize keyword searching in blobs/long strings."},
+    {q:"Q253. Denormalization accuracy?", o:["Reduce redundancy", "Improve read performance/Reduce Joins", "Eliminate consistency", "Prevent duplicates"], a:1, e:"Trading disk space and consistency for speed."},
+    {q:"Q254. Belong to depts with > 5 employees?", o:["WHERE dept_id IN (SELECT ... HAVING COUNT > 5)", "WHERE count > 5", "HAVING dept > 5", "ORDER BY"], a:0, e:"Filtering by set members."},
+    {q:"Q255. Avoid deadlocks?", o:["Locking strategies/Transaction ordering", "Removing indexes", "CROSS JOIN", "No rollback"], a:0, e:"Consistent resource access order prevents cycles."},
+    {q:"Q256. Employees not in any dept?", o:["WHERE dept_id IS NULL", "WHERE dept_id = NULL", "HAVING NULL", "GROUP BY"], a:0, e:"The NULL state check."},
+    {q:"Q257. Index fragmentation problem?", o:["Query latency", "Constraint corruption", "No INSERTs", "Duplication"], a:0, e:"Data gaps make B-Tree traversal slower."},
+    {q:"Q258. Dept names with total salaries?", o:["SELECT dept, SUM(sal) GROUP BY dept", "SUM WHERE dept", "HAVING SUM", "ORDER BY"], a:0, e:"Column + aggregate mapping."},
+    {q:"Q259. Read uncommitted changes?", o:["Phantom", "Dirty read", "Lost update", "Non-repeatable"], a:1, e:"Reading 'trash' or temporary data."},
+    {q:"Q260. Minimize rows scanned?", o:["Indexing", "Removing WHERE", "SELECT *", "Sequential files"], a:0, e:"Filtered lookups via index trees."},
+    {q:"Q261. x=[[1],[2]]; y=x[:]; y[0].append(99); print(x)", o:["Unchanged", "[[1,99],[2]]", "[[99],[2]]", "Error"], a:1, e:"Inner mutable lists are shared in shallow copies."},
+    {q:"Q262. Python decorators truth?", o:["Wrap functions to extend", "Interpreter global change", "Recursive only", "No callables"], a:0, e:"The @decorator syntax wraps functionality."},
+    {q:"Q263. x=(1,2,[3,4]); x[2].append(5); print(x)", o:["(1,2,[3,4])", "(1,2,[3,4,5])", "Error", "(1,2,5)"], a:1, e:"Tuple immutability only covers the IDs of its elements."},
+    {q:"Q264. Python 'is' operator truth?", o:["Identity check", "Structural recursive", "Same as ==", "Immutable only"], a:0, e:"Checks if id(x) == id(y)."},
+    {q:"Q265. print([i for i in range(6) if i%3==0])", o:["[1,2,4,5]", "[0,3]", "[3,6]", "Error"], a:1, e:"Multiples of 3 in range: 0, 3."},
+    {q:"Q266. Object behave like multiple types?", o:["Inheritance", "Encapsulation", "Polymorphism", "Aggregation"], a:2, e:"Same method, different class-specific logic."},
+    {q:"Q267. x={1,2,3}; print(x.pop())", o:["Always 1", "Random existing element", "Error", "None"], a:1, e:"Sets have no ordering; pop is arbitrary."},
+    {q:"Q268. Python iterables truth?", o:["Implement __iter__", "Memory simultaneous", "Random indexing", "Replace generators"], a:0, e:"Anything that can return an iterator."},
+    {q:"Q269. x='abc'; print(x * 3)", o:["abcabcabc", "aabbcc", "abc3", "Error"], a:0, e:"Sequence repetition operator."},
+    {q:"Q270. Memory-efficient for huge datasets?", o:["Lists", "Generators", "Tuples", "Dicts"], a:1, e:"Generators process items one-by-one (Lazy)."},
+    {q:"Q271. == vs is in Python?", o:["== is identity", "== checks value / is checks identity", "Identical", "is recursive"], a:1, e:"Standard interview distinction."},
+    {q:"Q272. Salary = dept max salary?", o:["salary = (SELECT MAX...WHERE dept=outer.dept)", "GROUP BY dept", "HAVING MAX", "ORDER BY"], a:0, e:"Equality against a correlated scalar."},
+    {q:"Q273. Regex Start 'A' and end with digit?", o:["^A.*\\d$", "A\\d*", ".*A\\d", "^[0-9]A$"], a:0, e:"^ anchor and $ anchor enforce strict borders."},
+    {q:"Q274. x=[1,2,3]; print(x is [1,2,3])", o:["True", "False", "Error", "None"], a:1, e:"A literal [1,2,3] creates a new object."},
+    {q:"Q275. Repeated complex query optimization?", o:["Caching/Indexing", "Denormalize all", "CROSS JOIN", "SELECT *"], a:0, e:"Result set caching and lookup trees."},
+    {q:"Q276. print(any([0,False,'',5]))", o:["False", "True", "None", "Error"], a:1, e:"5 is Truthy, so any() is True."},
+    {q:"Q277. Same query returns different results in 1 transaction?", o:["Dirty", "Non-repeatable read", "Lost update", "Phantom"], a:1, e:"Values changed between read 1 and read 2."},
+    {q:"Q278. x={'a':1,'b':2}; print(list(x.items()))", o:["['a','b']", "[(1,2)]", "[('a',1),('b',2)]", "Error"], a:2, e:"items() returns key-value tuples."},
+    {q:"Q279. Salary > company avg but < dept max?", o:["WHERE salary > (SELECT AVG) AND salary < (SELECT MAX...)", "GROUP BY dept", "HAVING AVG", "ORDER BY"], a:0, e:"Multiple sub-filters combined."},
+    {q:"Q280. Python context managers?", o:["Manage resources via 'with'", "Replace exceptions", "File only", "Disable GC"], a:0, e:"Ensures f.close() even on crash."},
+    {q:"Q281. Second minimum salary?", o:["MIN > (SELECT MIN)", "ORDER BY DESC", "MAX GROUP BY", "HAVING MIN"], a:0, e:"Outer MIN restricted to values > absolute MIN."},
+    {q:"Q282. print(all([1,True,'abc']))", o:["False", "True", "None", "Error"], a:1, e:"All items satisfy boolean truthiness."},
+    {q:"Q283. Recover DB after crash?", o:["Transaction logs", "CROSS JOIN", "HAVING", "DISTINCT"], a:0, e:"Redo/Undo logs replay events."},
+    {q:"Q284. x=[1,2,3]; print(x[::-2])", o:["[3,1]", "[1,3]", "[2]", "Error"], a:0, e:"Reversed step 2: 3, then skip 2, then 1."},
+    {q:"Q285. Employees even if dept missing?", o:["LEFT JOIN", "INNER", "CROSS", "GROUP BY"], a:0, e:"LEFT JOIN ensures employee (left) retention."},
+    {q:"Q286. Python closures?", o:["Remember vars from enclosing scope", "Freeze memory", "Recursive only", "Prevent nested"], a:0, e:"Function factory with state."},
+    {q:"Q287. Reduce JOIN cost?", o:["Index JOIN columns", "Remove FK", "CROSS JOIN", "Single table"], a:0, e:"Matching keys should be indexed."},
+    {q:"Q288. x=[1,2,3]; print(sum(x,10))", o:["6", "10", "16", "Error"], a:2, e:"Initial sum start value is 10."},
+    {q:"Q289. Persistence after power failure?", o:["Atomicity", "Durability", "Isolation", "Consistency"], a:1, e:"The D in ACID."},
+    {q:"Q290. Objects from classes?", o:["Instantiation", "Encapsulation", "Abstraction", "Polymorphism"], a:0, e:"Running the constructor."},
+    {q:"Q291. Dept counts sorted descending?", o:["GROUP BY dept ORDER BY count DESC", "WHERE dept", "HAVING COUNT", "ORDER BY"], a:0, e:"Aggregate and then sort."},
+    {q:"Q292. type((x for x in range(3)))", o:["list", "generator", "tuple", "set"], a:1, e:"Parentheses without list/tuple keywords create a generator expression."},
+    {q:"Q293. SQL indexes accuracy?", o:["Improve all universally", "Trade storage/write for read speed", "Eliminate normalization", "Logarithmic guarantee"], a:1, e:"They take up space and slow down writes."},
+    {q:"Q294. x={1,2,3}; print(len(x))", o:["2", "3", "1", "Error"], a:1, e:"Standard size check for unique set elements."},
+    {q:"Q295. Name exactly 5 chars?", o:["LIKE '_____' (5 underscores)", "LIKE '%5%'", "HAVING LENGTH=5", "ORDER BY"], a:0, e:"_ is the single character wildcard."},
+    {q:"Q296. Python modules truth?", o:["Organize reusable code", "Isolate memory global", "OOP only", "Replace packages"], a:0, e:"Standard logic for code distribution."},
+    {q:"Q297. simultaneous transactions integrity?", o:["Concurrency control", "Denormalization", "CROSS JOIN", "Aggregation"], a:0, e:"Isolation and locking systems."},
+    {q:"Q298. x=[1,2,3]; print(x.index(2))", o:["2", "1", "0", "Error"], a:1, e:"Value 2 is at index 1."},
+    {q:"Q299. Repeated filtering optimization?", o:["Indexing filtered column", "Remove WHERE", "Single-table", "SELECT *"], a:0, e:"Adding a B-Tree to that column."},
+    {q:"Q300. scalable chat servers?", o:["Socket programming", "File", "Regex", "Recursion"], a:0, e:"Fundamental network communication API."}
+];
+
+let cur = 0;
+let score = 0;
+let userAnswers = new Array(300).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/300`;
+    document.getElementById('score-label').innerText = `Correct: ${score}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / 300) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const container = document.getElementById('opt-list');
+    container.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (userAnswers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === userAnswers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        container.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (userAnswers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Technical Insight:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').innerText = cur === 299 ? 'Finalize Drill' : 'Next';
+}
+
+function selectOption(idx) {
+    if (userAnswers[cur] !== null) return;
+    userAnswers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= 300) {
+        showSummary();
+    } else {
+        loadQ();
+    }
+}
+
+function showSummary() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / 300`;
+    const pct = (score / 300) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Lead Developer Level! You've mastered the full syllabus.";
+    else if(pct >= 70) msg = "Production Ready. Solid grasp of SQL and Python internals.";
+    else msg = "System Debug Recommended: Review complex joins and Python memory logic.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

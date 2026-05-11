@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCQ Exam Test Portal</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      color: #38bdf8;
+    }
+
+    .header p {
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+
+    .search-box {
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .search-box input {
+      width: 100%;
+      max-width: 500px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      background: #1e293b;
+      color: white;
+      border: 1px solid #334155;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      padding: 20px;
+      transition: 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: #38bdf8;
+      box-shadow: 0 10px 25px rgba(56,189,248,0.25);
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-top: 32px;
+      margin-bottom: 12px;
+      text-align: center;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+      min-width: 100px;
+    }
+
+    .start-btn {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    .start-btn:hover {
+      background: #0ea5e9;
+    }
+
+    
+
+    .footer {
+      margin-top: 40px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: #0ea5e9;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2rem;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      .btn-group {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 15px;
+      }
+
+      .header h1 {
+        font-size: 1.7rem;
+      }
+
+      .header p {
+        font-size: 0.9rem;
+      }
+
+      .search-box input {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <div class="header">
+      <h1>Python & MySQL MCQ Mock Tests</h1>
+      <p>Prepare for exams with topic-wise MCQ mock tests and practice questions</p>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search subject or topic...">
+    </div>
+
+    <div class="grid" id="cardContainer">
+
+      <div class="card">
+        <div class="badge">SQL</div>
+        <h2>Backup_DR</h2>
+        <p>Database backup, disaster recovery concepts and important MCQs.</p>
+        <div class="btn-group">
+          <a href="Backup_DR.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Cloud</div>
+        <h2>Cloud_DB</h2>
+        <p>Cloud database architecture, deployment models and cloud storage MCQs.</p>
+        <div class="btn-group">
+          <a href="Cloud_DB.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Security</div>
+        <h2>Database_Security</h2>
+        <p>Database authentication, authorization, attacks and security MCQs.</p>
+        <div class="btn-group">
+          <a href="Database_Security.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">MySQL</div>
+        <h2>MySQL</h2>
+        <p>MySQL commands, joins, constraints and query based MCQ tests.</p>
+        <div class="btn-group">
+          <a href="MySQL.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Python</div>
+        <h2>Python_Basics</h2>
+        <p>Variables, data types, loops, functions and basic Python concepts.</p>
+        <div class="btn-group">
+          <a href="Python_Basics.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Python</div>
+        <h2>Python_Control_Flow</h2>
+        <p>Conditions, loops, branching and flow control MCQ practice.</p>
+        <div class="btn-group">
+          <a href="Python_Control_Flow.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Python</div>
+        <h2>Python_Dictionary</h2>
+        <p>Dictionary operations, traversal, update and methods MCQs.</p>
+        <div class="btn-group">
+          <a href="Python_Dictionary.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Python</div>
+        <h2>Python_Lists</h2>
+        <p>List operations, indexing, slicing and advanced list logic MCQs.</p>
+        <div class="btn-group">
+          <a href="Python_Lists.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Regex</div>
+        <h2>Python_Regex</h2>
+        <p>Regular expressions, pattern matching and regex based MCQs.</p>
+        <div class="btn-group">
+          <a href="Python_Regex.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Tuple/Set</div>
+        <h2>Python_Tuples_Sets</h2>
+        <p>Tuple and Set operations with tricky conceptual MCQs.</p>
+        <div class="btn-group">
+          <a href="Python_Tuples_Sets.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Python</div>
+        <h2>Python_Imp_Prog_AND_String_Prog</h2>
+        <p>Important programming logic and string manipulation MCQs.</p>
+        <div class="btn-group">
+          <a href="Python_Imp_Prog_AND_String_Prog.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">SQL</div>
+        <h2>SQL_Aggregate</h2>
+        <p>Aggregate functions, GROUP BY and HAVING clause MCQs.</p>
+        <div class="btn-group">
+          <a href="SQL_Aggregate.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">SQL</div>
+        <h2>SQL_DCL</h2>
+        <p>GRANT, REVOKE and database permission related MCQs.</p>
+        <div class="btn-group">
+          <a href="SQL_DCL.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">SQL</div>
+        <h2>SQL_Query</h2>
+        <p>SELECT queries, filtering, sorting and joins practice tests.</p>
+        <div class="btn-group">
+          <a href="SQL_Query.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">SQL</div>
+        <h2>Subquery</h2>
+        <p>Nested queries, correlated subqueries and advanced SQL MCQs.</p>
+        <div class="btn-group">
+          <a href="Subquery.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">OOP</div>
+        <h2>Python_OOPs</h2>
+        <p>Class, object, inheritance, polymorphism and OOP MCQs.</p>
+        <div class="btn-group">
+          <a href="Python_OOPs.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Files</div>
+        <h2>Python_FileHandling</h2>
+        <p>File read/write operations and file handling MCQ tests.</p>
+        <div class="btn-group">
+          <a href="Python_FileHandling.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Advanced</div>
+        <h2>Python_Libraries_Algorithms_Complexity_Logic</h2>
+        <p>Advanced algorithms, complexity and logical problem MCQs.</p>
+        <div class="btn-group">
+          <a href="Python_Libraries_Algorithms_Complexity_Logic.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Full Stack</div>
+        <h2>Full_Stack_Mysql_AND_Python</h2>
+        <p>Complete Full Stack MCQ preparation with MySQL and Python.</p>
+        <div class="btn-group">
+          <a href="Full_Stack_Mysql_AND_Python.html" class="btn start-btn">Start Test</a>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <p>© 2026 Interactive MCQ Exam Portal | Mobile Friendly UI</p>
+    </div>
+
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('searchInput');
+    const cards = document.querySelectorAll('.card');
+
+    searchInput.addEventListener('keyup', function() {
+      const value = this.value.toLowerCase();
+
+      cards.forEach(card => {
+        const text = card.innerText.toLowerCase();
+
+        if(text.includes(value)) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

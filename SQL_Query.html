@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Query Mastery - 100 MCQ Trainer</title>
+<style>
+    :root {
+        --sql-blue: #336791;
+        --sql-accent: #f29111;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-main: #2d3436;
+    }
+    body { 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 15px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 850px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 25px; 
+        border-radius: 12px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    .header { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 8px; 
+        color: #636e72; 
+        font-size: 0.9rem;
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 8px; 
+        border-radius: 4px; 
+        margin-bottom: 25px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: linear-gradient(90deg, var(--sql-blue), var(--sql-accent)); 
+        width: 0%; 
+        transition: 0.4s ease; 
+    }
+    .q-box h2 { 
+        font-size: 1.2rem; 
+        color: var(--text-main); 
+        line-height: 1.4; 
+        margin-bottom: 20px; 
+    }
+    .opt { 
+        display: block; 
+        padding: 12px 18px; 
+        margin-bottom: 10px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1rem;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--sql-blue); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 20px; 
+        padding: 18px; 
+        border-radius: 8px; 
+        background: #eef2f7; 
+        border-left: 5px solid var(--sql-blue); 
+        display: none; 
+        animation: slideIn 0.3s ease-out;
+        line-height: 1.5;
+        font-size: 0.95rem;
+    }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 30px; 
+        padding-top: 15px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 10px 25px; 
+        border: none; 
+        border-radius: 6px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 0.95rem; 
+        transition: 0.2s; 
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; padding: 40px 0; }
+    .final-score { font-size: 4rem; color: #000037; font-weight: 800; margin: 15px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1/100</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Initializing SQL Engine...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>SQL Query Execution Successful!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; color: #636e72;"></p>
+        <button class="btn-next" onclick="location.reload()" style="margin-top: 20px;">Restart Session</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"Which SQL query retrieves all columns from the employees table?", o:["SELECT employees FROM *;", "SELECT * FROM employees;", "SELECT ALL FROM employees;", "SELECT employees.* employees;"], a:1, e:"The asterisk (*) symbol is a wildcard used to select every column from the specified table."},
+    {q:"Which query displays only the name column from the employees table?", o:["SELECT employees(name);", "SELECT name FROM employees;", "SELECT COLUMN name FROM employees;", "SELECT name IN employees;"], a:1, e:"To fetch specific columns, list them directly after the SELECT keyword."},
+    {q:"Which clause is used to filter rows in SQL?", o:["ORDER BY", "GROUP BY", "WHERE", "HAVING"], a:2, e:"The WHERE clause defines the criteria that rows must meet to be included in the result set."},
+    {q:"Which query returns employees whose salary is greater than 50000?", o:["SELECT * FROM employees IF salary > 50000;", "SELECT * FROM employees WHERE salary > 50000;", "SELECT * FROM employees HAVING salary > 50000;", "SELECT salary > 50000 FROM employees;"], a:1, e:"WHERE is used for row-level filtering. HAVING is typically used for filtered aggregated groups."},
+    {q:"Which operator checks equality in SQL?", o:["==", "=", "===", ":="], a:1, e:"Unlike many programming languages, standard SQL uses a single equals sign (=) for equality checks."},
+    {q:"Which query sorts employees by salary in ascending order?", o:["SELECT * FROM employees ORDER salary ASC;", "SELECT * FROM employees ORDER BY salary ASC;", "SELECT * FROM employees SORT salary ASC;", "SELECT * FROM employees GROUP BY salary ASC;"], a:1, e:"The ORDER BY clause is mandatory for sorting; ASC specifies low-to-high order (default)."},
+    {q:"Which keyword sorts data in descending order?", o:["DOWN", "REVERSE", "DESC", "DSC"], a:2, e:"DESC (short for descending) sorts data from highest to lowest."},
+    {q:"What does the * symbol represent in SQL?", o:["Primary key", "All rows", "All columns", "All tables"], a:2, e:"In the context of a SELECT statement, * is the shorthand for 'all columns'."},
+    {q:"Which query retrieves employees from the HR department?", o:["SELECT * FROM employees WHERE department = 'HR';", "SELECT * FROM employees HAVING department = 'HR';", "SELECT department = 'HR' FROM employees;", "SELECT HR FROM employees;"], a:0, e:"String values in SQL are enclosed in single quotes, and WHERE filters the rows based on the department value."},
+    {q:"Which clause is executed first logically?", o:["SELECT", "ORDER BY", "WHERE", "FROM"], a:3, e:"Logically, the database must first identify the source table (FROM) before it can filter or select data."},
+    {q:"Which query returns unique department names?", o:["SELECT UNIQUE department FROM employees;", "SELECT DISTINCT department FROM employees;", "SELECT SINGLE department FROM employees;", "SELECT ONLY department FROM employees;"], a:1, e:"DISTINCT eliminates duplicate values from the output of a specific column."},
+    {q:"Which clause is used for sorting?", o:["SORT BY", "GROUP BY", "ORDER BY", "ALIGN BY"], a:2, e:"ORDER BY is the standard clause for arranging records."},
+    {q:"Which query fetches employees with salary less than 40000?", o:["SELECT * FROM employees WHERE salary < 40000;", "SELECT * FROM employees IF salary < 40000;", "SELECT salary < 40000 FROM employees;", "SELECT * FROM employees HAVING salary < 40000;"], a:0, e:"The less-than operator (<) is used to filter numeric values in the WHERE clause."},
+    {q:"Which query correctly uses aliasing?", o:["SELECT name AS employee_name FROM employees;", "SELECT name TO employee_name FROM employees;", "SELECT name employee_name employees;", "SELECT ALIAS(name) employee_name FROM employees;"], a:0, e:"The AS keyword is used to give a column or table a temporary name (alias)."},
+    {q:"Which query displays employees ordered by age?", o:["SELECT * FROM employees ORDER BY age;", "SELECT * FROM employees SORT age;", "SELECT * FROM employees GROUP BY age;", "SELECT * FROM employees FILTER age;"], a:0, e:"Simply using ORDER BY column_name sorts by that column in ascending order by default."},
+    {q:"Which operator checks for multiple possible values?", o:["BETWEEN", "IN", "LIKE", "EXISTS"], a:1, e:"The IN operator allows you to specify multiple values in a WHERE clause, acting like multiple OR conditions."},
+    {q:"Which query finds employees in HR or IT?", o:["SELECT * FROM employees WHERE department IN ('HR','IT');", "SELECT * FROM employees WHERE department = ('HR','IT');", "SELECT * FROM employees WHERE department BETWEEN 'HR','IT';", "SELECT * FROM employees HAVING department IN ('HR','IT');"], a:0, e:"IN ('value1', 'value2') filters for rows matching any of the items in the list."},
+    {q:"Which keyword searches patterns?", o:["MATCH", "LIKE", "SEARCH", "FIND"], a:1, e:"LIKE is used with wildcards to search for specified patterns in columns."},
+    {q:"Which query finds names starting with 'A'?", o:["SELECT * FROM employees WHERE name LIKE 'A%';", "SELECT * FROM employees WHERE name = 'A%';", "SELECT * FROM employees WHERE name MATCH 'A%';", "SELECT * FROM employees WHERE name START 'A';"], a:0, e:"The % wildcard represents zero, one, or multiple characters. 'A%' matches any string starting with A."},
+    {q:"Which query finds NULL values?", o:["WHERE salary = NULL", "WHERE salary IS NULL", "WHERE salary == NULL", "WHERE NULL salary"], a:1, e:"NULL is not a value; it is a state. Therefore, you cannot use =, you must use IS NULL."},
+    {q:"Which clause combines rows from two tables?", o:["UNION", "CONNECT", "JOIN", "MERGE"], a:2, e:"JOIN is used to combine rows from two or more tables based on a related column between them."},
+    {q:"Which JOIN returns matching records from both tables only?", o:["LEFT JOIN", "RIGHT JOIN", "INNER JOIN", "FULL JOIN"], a:2, e:"INNER JOIN selects records that have matching values in both tables."},
+    {q:"Which query correctly performs INNER JOIN?", o:["SELECT * FROM employees INNER JOIN departments ON employees.dept_id = departments.id;", "SELECT * FROM employees MATCH departments ON employees.dept_id = departments.id;", "SELECT * FROM employees CONNECT departments;", "SELECT * FROM employees JOIN departments;"], a:0, e:"An INNER JOIN requires an ON clause to specify the relationship condition."},
+    {q:"Which JOIN returns all rows from the left table?", o:["RIGHT JOIN", "FULL JOIN", "LEFT JOIN", "INNER JOIN"], a:2, e:"LEFT JOIN returns all records from the left table, and the matched records from the right table."},
+    {q:"Which JOIN returns all rows from the right table?", o:["LEFT JOIN", "RIGHT JOIN", "INNER JOIN", "CROSS JOIN"], a:1, e:"RIGHT JOIN returns all records from the right table, and matched records from the left."},
+    {q:"Which keyword limits result count?", o:["TOP", "FETCH", "LIMIT", "MAXROWS"], a:2, e:"LIMIT (in MySQL/PostgreSQL) is used to specify the maximum number of records to return."},
+    {q:"Which query retrieves first 3 employees?", o:["SELECT * FROM employees LIMIT 3;", "SELECT TOP 3 employees;", "SELECT * FROM employees FIRST 3;", "SELECT * FROM employees MAX 3;"], a:0, e:"LIMIT 3 restricts the output to the first three rows found by the engine."},
+    {q:"Which aggregate function counts rows?", o:["SUM()", "AVG()", "COUNT()", "TOTAL()"], a:2, e:"COUNT() returns the number of rows that matches a specified criterion."},
+    {q:"Which function calculates average salary?", o:["TOTAL()", "SUMAVG()", "AVG()", "AVERAGE()"], a:2, e:"AVG() returns the average value of a numeric column."},
+    {q:"Which clause groups rows?", o:["ORDER BY", "GROUP BY", "FILTER BY", "SORT BY"], a:1, e:"GROUP BY statement groups rows that have the same values into summary rows."},
+    {q:"Which clause filters grouped data?", o:["WHERE", "ORDER BY", "HAVING", "DISTINCT"], a:2, e:"HAVING was added to SQL because the WHERE keyword could not be used with aggregate functions."},
+    {q:"Which query counts employees department-wise?", o:["SELECT department, COUNT(*) FROM employees GROUP BY department;", "SELECT department, COUNT(*) FROM employees ORDER BY department;", "SELECT COUNT(department) FROM employees;", "SELECT department COUNT(*) FROM employees;"], a:0, e:"GROUP BY is used to aggregate the count for each unique department name."},
+    {q:"Which query sorts salary from highest to lowest?", o:["SELECT * FROM employees ORDER BY salary DESC;", "SELECT * FROM employees SORT salary DESC;", "SELECT * FROM employees GROUP BY salary DESC;", "SELECT * FROM employees ORDER salary DESC;"], a:0, e:"ORDER BY ... DESC is the standard syntax for descending sorts."},
+    {q:"Which keyword renames tables temporarily?", o:["TEMP", "ALIAS", "AS", "RENAME"], a:2, e:"AS is used to assign an alias to a table or column name in the query output."},
+    {q:"Which query uses table aliases correctly?", o:["SELECT e.name FROM employees e;", "SELECT employees.name e;", "SELECT e(name) FROM employees;", "SELECT e->name FROM employees;"], a:0, e:"The alias 'e' is defined after the table name in the FROM clause."},
+    {q:"What is the output of: SELECT COUNT(*) FROM employees;", o:["Total columns", "Total rows", "Total NULL values", "Total tables"], a:1, e:"COUNT(*) counts every row in the table, regardless of NULL values."},
+    {q:"Which operator combines multiple conditions?", o:["LINK", "CONNECT", "AND", "WITH"], a:2, e:"AND displays a record if all the conditions separated by AND are TRUE."},
+    {q:"Which query finds employees with salary between 40000 and 60000?", o:["SELECT * FROM employees WHERE salary BETWEEN 40000 AND 60000;", "SELECT * FROM employees WHERE salary IN 40000 TO 60000;", "SELECT * FROM employees WHERE salary >= 40000 OR <= 60000;", "SELECT * FROM employees HAVING salary BETWEEN 40000 AND 60000;"], a:0, e:"The BETWEEN operator is inclusive: begin and end values are included."},
+    {q:"Which JOIN returns Cartesian product?", o:["INNER JOIN", "CROSS JOIN", "LEFT JOIN", "SELF JOIN"], a:1, e:"CROSS JOIN returns the Cartesian product of rows from tables in the join."},
+    {q:"Which query returns employees whose name ends with 'n'?", o:["WHERE name LIKE '%n'", "WHERE name LIKE 'n%'", "WHERE name = '%n'", "WHERE name MATCH '%n'"], a:0, e:"% at the start matches any sequence of characters ending with 'n'."},
+    {q:"Which function returns highest salary?", o:["TOP()", "MAX()", "HIGH()", "GREATEST()"], a:1, e:"MAX() returns the largest value of the selected column."},
+    {q:"Which query finds departments having more than 5 employees?", o:["SELECT department, COUNT(*) FROM employees GROUP BY department HAVING COUNT(*) > 5;", "SELECT department FROM employees WHERE COUNT(*) > 5;", "SELECT department FROM employees HAVING COUNT(*) > 5;", "SELECT COUNT(*) FROM employees WHERE department > 5;"], a:0, e:"Aggregate filters (like COUNT > 5) must be placed in the HAVING clause."},
+    {q:"Which query correctly uses multiple conditions?", o:["WHERE salary > 40000 AND department='IT'", "WHERE salary > 40000 & department='IT'", "WHERE salary > 40000 && department='IT'", "WHERE salary > 40000 WITH department='IT'"], a:0, e:"AND is the logical operator used to combine multiple filters in SQL."},
+    {q:"Which query excludes HR department?", o:["WHERE department <> 'HR'", "WHERE department !=! 'HR'", "WHERE department NOT 'HR'", "WHERE department EXCEPT 'HR'"], a:0, e:"The symbols <> or != are used for 'Not Equal'."},
+    {q:"Which clause removes duplicate rows?", o:["UNIQUE", "DISTINCT", "DIFFERENT", "FILTER"], a:1, e:"DISTINCT is the standard SQL keyword for unique result sets."},
+    {q:"Which query uses LEFT JOIN correctly?", o:["SELECT * FROM employees e LEFT JOIN departments d ON e.dept_id = d.id;", "SELECT * FROM employees e LEFT departments d;", "SELECT * FROM employees e JOIN LEFT departments d;", "SELECT * FROM employees e LEFT MATCH departments d;"], a:0, e:"Correct syntax is LEFT JOIN [table] ON [condition]."},
+    {q:"Which query sorts by department then salary?", o:["ORDER BY department, salary;", "SORT BY department salary;", "GROUP BY department, salary;", "ORDER department salary;"], a:0, e:"Comma-separated columns in ORDER BY allow nested sorting levels."},
+    {q:"Which query returns second highest salary using LIMIT?", o:["SELECT salary FROM employees ORDER BY salary DESC LIMIT 1,1;", "SELECT salary FROM employees LIMIT 2;", "SELECT salary FROM employees ORDER salary DESC;", "SELECT MAX(salary) FROM employees;"], a:0, e:"LIMIT 1,1 skips the first row (highest) and takes the next row (second highest)."},
+    {q:"Which JOIN is used to join a table with itself?", o:["INNER JOIN", "SELF JOIN", "CROSS JOIN", "NATURAL JOIN"], a:1, e:"A SELF JOIN is a regular join, but the table is joined with itself."},
+    {q:"Which query counts distinct departments?", o:["SELECT COUNT(DISTINCT department) FROM employees;", "SELECT DISTINCT COUNT(department) FROM employees;", "SELECT UNIQUE COUNT(department) FROM employees;", "SELECT COUNT(UNIQUE department) FROM employees;"], a:0, e:"Placing DISTINCT inside COUNT ensures only unique values are counted."},
+    {q:"What happens if INNER JOIN condition has no matching rows?", o:["NULL rows returned", "Error generated", "No rows returned", "All rows returned"], a:2, e:"INNER JOIN requires a match on both sides; without it, that specific combination results in zero rows."},
+    {q:"Which query returns employees without departments?", o:["SELECT * FROM employees e LEFT JOIN departments d ON e.dept_id = d.id WHERE d.id IS NULL;", "SELECT * FROM employees WHERE dept_id = NULL;", "SELECT * FROM employees INNER JOIN departments;", "SELECT * FROM departments WHERE employees IS NULL;"], a:0, e:"A LEFT JOIN combined with a NULL check on the right table identifies 'orphan' rows."},
+    {q:"Which query gives highest salary department-wise?", o:["SELECT department, MAX(salary) FROM employees GROUP BY department;", "SELECT department, salary FROM employees ORDER BY MAX(salary);", "SELECT MAX(salary) FROM employees;", "SELECT department MAX(salary) FROM employees;"], a:0, e:"GROUP BY department organizes rows into groups, then MAX calculates the peak within those groups."},
+    {q:"Which clause executes after GROUP BY?", o:["WHERE", "SELECT", "HAVING", "FROM"], a:2, e:"HAVING acts on the groups formed by GROUP BY. WHERE acts on individual rows BEFORE grouping."},
+    {q:"Which query returns top 5 highest salaries?", o:["SELECT * FROM employees ORDER BY salary DESC LIMIT 5;", "SELECT * FROM employees LIMIT 5 DESC;", "SELECT TOP 5 salary DESC;", "SELECT * FROM employees GROUP BY salary DESC;"], a:0, e:"Sorting descending and then limiting to 5 gives the highest 5 values."},
+    {q:"Which query uses alias correctly in JOIN?", o:["SELECT e.name, d.dept_name FROM employees e JOIN departments d ON e.dept_id = d.id;", "SELECT employees.name departments.dept_name FROM employees departments;", "SELECT e(name), d(dept_name) FROM employees d;", "SELECT e.name d.dept_name FROM employees;"], a:0, e:"Aliases e and d are used to shorten references in the SELECT and ON clauses."},
+    {q:"Which query retrieves employees with NULL salaries?", o:["WHERE salary IS NULL", "WHERE salary = NULL", "WHERE salary == NULL", "WHERE salary IN NULL"], a:0, e:"IS NULL is the only correct way to check for a NULL state."},
+    {q:"Which query retrieves non-NULL salaries?", o:["WHERE salary IS NOT NULL", "WHERE salary != NULL", "WHERE NOT salary = NULL", "WHERE salary <> NULL"], a:0, e:"IS NOT NULL filters out any rows where the column has no data."},
+    {q:"Which JOIN preserves unmatched left table rows?", o:["INNER JOIN", "RIGHT JOIN", "LEFT JOIN", "CROSS JOIN"], a:2, e:"LEFT JOIN ensures that all rows from the 'left' table appear, even if the 'right' table match is missing."},
+    {q:"Which query returns employee count greater than 3 by department?", o:["SELECT department, COUNT(*) FROM employees GROUP BY department HAVING COUNT(*) > 3;", "SELECT department WHERE COUNT(*) > 3;", "SELECT COUNT(*) FROM employees WHERE department > 3;", "SELECT department ORDER BY COUNT(*) > 3;"], a:0, e:"Aggregates like COUNT must be filtered using HAVING, paired with a GROUP BY."},
+    {q:"Which query finds employees whose name contains 'ar'?", o:["WHERE name LIKE '%ar%'", "WHERE name LIKE 'ar%'", "WHERE name LIKE '%ar'", "WHERE name = '%ar%'"], a:0, e:"% on both sides matches the string regardless of what comes before or after it."},
+    {q:"Which function calculates total salary?", o:["COUNT()", "AVG()", "SUM()", "TOTAL()"], a:2, e:"SUM() adds together all numeric values in a column."},
+    {q:"Which query correctly calculates average salary department-wise?", o:["SELECT department, AVG(salary) FROM employees GROUP BY department;", "SELECT AVG(salary) ORDER BY department;", "SELECT department AVG(salary) FROM employees;", "SELECT department HAVING AVG(salary);"], a:0, e:"AVG() is used with GROUP BY to find the mean for each segment."},
+    {q:"Which query returns lowest salary?", o:["SELECT MIN(salary) FROM employees;", "SELECT LOWEST(salary) FROM employees;", "SELECT BOTTOM(salary) FROM employees;", "SELECT LEAST(salary) FROM employees;"], a:0, e:"MIN() is the aggregate function that returns the smallest value."},
+    {q:"Which query uses ORDER BY correctly with multiple columns?", o:["ORDER BY department ASC, salary DESC", "ORDER department ASC salary DESC", "SORT BY department, salary DESC", "GROUP BY department ASC"], a:0, e:"You can define a different sort direction for each column in the list."},
+    {q:"Which JOIN may create very large result sets unintentionally?", o:["INNER JOIN", "LEFT JOIN", "CROSS JOIN", "SELF JOIN"], a:2, e:"CROSS JOIN matches every single row of Table A with every row of B ($A \times B$), potentially resulting in massive output."},
+    {q:"Which query returns duplicate-free salaries?", o:["SELECT DISTINCT salary FROM employees;", "SELECT UNIQUE salary FROM employees;", "SELECT salary DIFFERENT FROM employees;", "SELECT salary FILTER FROM employees;"], a:0, e:"DISTINCT is the standard keyword used to fetch unique entries."},
+    {q:"Which clause is mandatory in JOIN operations?", o:["GROUP BY", "HAVING", "ON", "LIMIT"], a:2, e:"The ON clause defines the join logic (how keys match between tables)."},
+    {q:"Which query correctly combines WHERE and ORDER BY?", o:["SELECT * FROM employees WHERE salary > 50000 ORDER BY salary DESC;", "SELECT * FROM employees ORDER BY salary DESC WHERE salary > 50000;", "SELECT * FROM employees GROUP BY salary DESC;", "SELECT * FROM employees HAVING salary > 50000;"], a:0, e:"The WHERE clause must always appear before ORDER BY in the query structure."},
+    {q:"Which query retrieves names and department names using JOIN?", o:["SELECT e.name, d.dept_name FROM employees e JOIN departments d ON e.dept_id = d.id;", "SELECT employees.name departments.dept_name;", "SELECT name dept_name FROM employees departments;", "SELECT e.name d.dept_name JOIN employees;"], a:0, e:"Uses JOIN with an ON condition to link employee records to their department names."},
+    {q:"Which query finds employees not in HR?", o:["WHERE department <> 'HR'", "WHERE department !=! 'HR'", "WHERE department NOT HR", "WHERE department EXCLUDE 'HR'"], a:0, e:"<> is the standard SQL operator for 'not equal to'."},
+    {q:"Which query finds employees with salary exactly 50000?", o:["WHERE salary = 50000", "WHERE salary == 50000", "WHERE salary === 50000", "WHERE salary EQUALS 50000"], a:0, e:"In SQL logic, = is the standard assignment and comparison operator."},
+    {q:"Which query retrieves rows after skipping first 5 rows?", o:["LIMIT 5,10", "LIMIT 10 OFFSET 5", "OFFSET 5 LIMIT 10", "Both A and B"], a:3, e:"Both 'LIMIT offset, count' and 'LIMIT count OFFSET offset' are valid in MySQL."},
+    {q:"Which query uses HAVING incorrectly?", o:["SELECT department, COUNT(*) FROM employees GROUP BY department HAVING COUNT(*) > 2;", "SELECT * FROM employees HAVING salary > 50000;", "SELECT department FROM employees GROUP BY department;", "SELECT COUNT(*) FROM employees;"], a:1, e:"HAVING should only filter aggregated data. For simple row filtering, use WHERE."},
+    {q:"Which query retrieves all employee and department records including unmatched rows?", o:["INNER JOIN", "LEFT JOIN", "FULL OUTER JOIN", "CROSS JOIN"], a:2, e:"FULL OUTER JOIN combines the results of both LEFT and RIGHT outer joins."},
+    {q:"Which query returns employees sorted alphabetically by name?", o:["ORDER BY name ASC", "SORT BY name", "GROUP BY name ASC", "ORDER name"], a:0, e:"ORDER BY name (or name ASC) performs an A-Z alphabetical sort."},
+    {q:"Which query counts rows excluding NULL values?", o:["COUNT(column_name)", "COUNT(*)", "SUM(column_name)", "AVG(column_name)"], a:0, e:"COUNT(*) counts rows; COUNT(column_name) counts non-null values in that column."},
+    {q:"Which query correctly filters before grouping?", o:["SELECT department, COUNT(*) FROM employees WHERE salary > 40000 GROUP BY department;", "SELECT department HAVING salary > 40000;", "SELECT department ORDER BY salary > 40000;", "SELECT department GROUP salary > 40000;"], a:0, e:"WHERE applies to individual rows before the groups are ever formed."},
+    {q:"Which query retrieves the third highest salary?", o:["SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT 2,1;", "SELECT salary FROM employees LIMIT 3;", "SELECT MAX(salary) FROM employees;", "SELECT TOP 3 salary;"], a:0, e:"By sorting DESC and skipping 2 (LIMIT 2, 1), you reach exactly the 3rd rank."},
+    {q:"Which statement about JOIN is correct?", o:["JOIN can combine rows from multiple tables", "JOIN only works with primary keys", "JOIN cannot use aliases", "JOIN automatically removes duplicates"], a:0, e:"The purpose of a JOIN is to horizontally combine data from disparate tables based on a relationship."}
+];
+
+let cur = 0;
+let score = 0;
+let answers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/100`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('opt-list');
+    list.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (answers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === answers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        list.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (answers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Query Logic:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('prev-btn').disabled = cur === 0;
+    document.getElementById('next-btn').innerText = cur === quizData.length - 1 ? 'Finish Execution' : 'Next';
+}
+
+function selectOption(idx) {
+    if (answers[cur] !== null) return;
+    answers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showResults();
+    } else {
+        loadQ();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "SQL Architect! You have a masterful understanding of data retrieval.";
+    else if(pct >= 70) msg = "DQL Professional. You have a strong grasp of filtering and joining logic.";
+    else msg = "Syntax Error: Review JOIN types and Aggregations to optimize your query performance.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python OOPs Mastery - 80 MCQ Trainer</title>
+<style>
+    :root {
+        --py-blue: #3776ab;
+        --py-yellow: #ffde57;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-dark: #2d3436;
+    }
+    body { 
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 20px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 850px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 30px; 
+        border-radius: 15px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    .header { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 10px; 
+        color: #636e72; 
+        font-family: sans-serif;
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 10px; 
+        border-radius: 5px; 
+        margin-bottom: 30px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: linear-gradient(90deg, var(--py-blue), var(--py-yellow)); 
+        width: 0%; 
+        transition: 0.4s ease-in-out; 
+    }
+    .q-box h2 { 
+        font-size: 1.1rem; 
+        color: var(--text-dark); 
+        line-height: 1.6; 
+        margin-bottom: 25px; 
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 5px solid var(--py-blue);
+        white-space: pre-wrap;
+    }
+    .opt { 
+        display: block; 
+        padding: 15px 20px; 
+        margin-bottom: 12px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 10px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1rem;
+        font-family: sans-serif;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--py-blue); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; 
+        padding: 20px; 
+        border-radius: 10px; 
+        background: #fffdf2; 
+        border-left: 6px solid var(--py-yellow); 
+        display: none; 
+        animation: slideUp 0.4s ease;
+        line-height: 1.6;
+        font-family: sans-serif;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 40px; 
+        padding-top: 20px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 12px 32px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 1rem; 
+        transition: 0.3s; 
+        font-family: sans-serif;
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; font-family: sans-serif; }
+    .final-score { font-size: 4.5rem; color: #000037; font-weight: 800; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1/80</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Parsing Class Metadata...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Class Instantiation Finished!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; margin-bottom: 30px; color: #636e72;"></p>
+        <button class="btn-next" onclick="location.reload()">Restart Workflow</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"What is the output of the following code?\n\nclass Student:\n    def __init__(self, name):\n        self.name = name\n\ns = Student('Abhi')\nprint(s.name)", o:["Student", "name", "Abhi", "Error"], a:2, e:"self.name = name stores the passed string 'Abhi' inside the instance attribute. s.name accesses that specific object property."},
+    {q:"Which keyword is used to create a class in Python?", o:["function", "object", "class", "define"], a:2, e:"Python uses the 'class' keyword followed by the class name to declare a blueprint for objects."},
+    {q:"What is an object in OOP?", o:["A loop structure", "Instance of a class", "Function definition", "Module import"], a:1, e:"An object is a physical entity created from a logical class blueprint. 's = Student()' creates an instance."},
+    {q:"What is the output?\n\nclass Demo:\n    pass\nd = Demo()\nprint(type(d).__name__)", o:["object", "Demo", "class", "pass"], a:1, e:"type(d) returns the class object, and .__name__ extracts the string identifier of that class."},
+    {q:"Which method is automatically called when an object is created?", o:["start()", "create()", "init()", "__init__()"], a:3, e:"__init__ is the special 'magic method' or constructor in Python that runs during instantiation."},
+    {q:"What does 'self' represent in a class method?", o:["Parent class", "Current object/instance", "Current module", "Function name"], a:1, e:"'self' is a reference to the specific instance of the class that is calling the method, allowing access to instance variables."},
+    {q:"What is the output?\n\nclass A:\n    def show(self):\n        print('Hello')\nx = A(); x.show()", o:["show", "Hello", "Error", "A"], a:1, e:"The instance 'x' calls its method 'show', which executes the print statement."},
+    {q:"Which concept hides internal details of data and provides an interface?", o:["Inheritance", "Polymorphism", "Encapsulation", "Abstraction"], a:2, e:"Encapsulation binds data and code into a single unit and restricts direct access to components to maintain integrity."},
+    {q:"What is the output?\n\nclass Test:\n    x = 10\nt1 = Test()\nprint(t1.x)", o:["Error", "x", "0", "10"], a:3, e:"'x' is a class variable. Class variables are shared by all instances and can be accessed via the instance 't1'."},
+    {q:"Which symbol is commonly used for private variables in Python?", o:["#", "$", "__", "@@"], a:2, e:"Prefixing an attribute with double underscores (__) triggers 'Name Mangling', making it harder to access from outside the class."},
+    {q:"What is inheritance?", o:["Reusing properties of another class", "Creating loops", "Function overloading", "Exception handling"], a:0, e:"Inheritance allows a 'Child' class to derive attributes and methods from a 'Parent' class, promoting DRY code."},
+    {q:"What is the output?\n\nclass Parent: \n    def show(self): print('Parent')\nclass Child(Parent): pass\nc = Child(); c.show()", o:["Child", "Parent", "Error", "pass"], a:1, e:"Because Child inherits from Parent and doesn't define its own 'show', it uses the Parent's implementation."},
+    {q:"Which concept allows one method name to behave differently in different contexts?", o:["Encapsulation", "Polymorphism", "Constructor", "Object creation"], a:1, e:"Polymorphism ('many forms') allows different classes to be treated as instances of the same class through the same interface."},
+    {q:"What is the output?\n\nclass Demo:\n    def __init__(self):\n        self.a = 5\nd = Demo(); print(d.a)", o:["0", "1", "5", "Error"], a:2, e:"The instance variable 'a' is initialized to 5 inside the constructor during creation."},
+    {q:"Which function checks if an object belongs to a specific class?", o:["isinstance()", "objecttype()", "checktype()", "vartype()"], a:0, e:"isinstance(obj, class) returns True if the object is an instance or a subclass of the specified class."},
+    {q:"What is the output?\n\nclass A: pass\na = A()\nprint(isinstance(a, A))", o:["False", "Error", "True", "None"], a:2, e:"Since 'a' was created from class 'A', the check returns True."},
+    {q:"What is method overriding?", o:["Redefining parent method in child class", "Creating variables", "Importing modules", "Loop inheritance"], a:0, e:"Method overriding occurs when a child class provides a specific implementation for a method already defined in its parent."},
+    {q:"What is the output?\n\nclass A:\n    def show(self): print('A')\nclass B(A):\n    def show(self): print('B')\nb = B(); b.show()", o:["A", "B", "AB", "Error"], a:1, e:"The 'show' method in B overrides the 'show' method in A, so calling it on an instance of B prints 'B'."},
+    {q:"Which concept improves code reusability by creating sub-classes?", o:["Inheritance", "Exception handling", "Regex", "File handling"], a:0, e:"Inheritance is the primary OOP mechanism for extending and reusing existing code structures."},
+    {q:"What is the output?\n\nclass Demo:\n    def add(self, a, b): return a+b\nd = Demo(); print(d.add(2,3))", o:["23", "5", "Error", "add"], a:1, e:"The method correctly receives two arguments and returns their mathematical sum."},
+    {q:"What is the output?\n\nclass A:\n    x = 10\na1 = A(); a2 = A()\na1.x = 20\nprint(a2.x)", o:["20", "10", "Error", "None"], a:1, e:"a1.x = 20 creates an instance attribute 'x' for a1. a2 still sees the original class attribute 'x' which is 10."},
+    {q:"What is the output?\n\nclass Test:\n    def __init__(self, x):\n        self.x = x\nt = Test(5); print(t.x)", o:["x", "Test", "5", "Error"], a:2, e:"The value 5 passed to the constructor is stored in the instance variable 'self.x'."},
+    {q:"Which inheritance type has multiple parent classes for one child?", o:["Single", "Hierarchical", "Multilevel", "Multiple"], a:3, e:"Multiple inheritance allows a child class to inherit from more than one base class simultaneously."},
+    {q:"What is the output?\n\nclass A: \n    def show(self): print('A')\nclass B(A): pass\nclass C(B): pass\nc = C(); c.show()", o:["C", "B", "A", "Error"], a:2, e:"This is Multilevel inheritance. 'C' inherits from 'B', which inherits from 'A'. 'C' uses the method from 'A'."},
+    {q:"How is constructor overloading handled in Python?", o:["Multiple constructors", "Default args or *args", "Impossible", "Inheritance only"], a:1, e:"Python does not support multiple __init__ methods. Overloading is simulated using default parameters or variable length arguments."},
+    {q:"What is the output?\n\nclass Demo:\n    count = 0\n    def __init__(self): Demo.count += 1\na = Demo(); b = Demo(); print(Demo.count)", o:["0", "1", "2", "Error"], a:2, e:"'count' is a class variable. Every time a new object is created, it increments the shared class counter."},
+    {q:"Which method is typically used to cleanup or destroy an object?", o:["init()", "del()", "destroy()", "remove()"], a:1, e:"__del__ is the destructor magic method, called when the object's reference count reaches zero."},
+    {q:"What is the output?\n\nclass A: pass\nprint(type(A))", o:["object", "function", "class", "type"], a:3, e:"In Python, everything is an object. Classes themselves are instances of the built-in 'type' metaclass."},
+    {q:"What is Abstraction in OOP?", o:["Showing logic", "Hiding unnecessary implementation", "Inheritance", "Polymorphism"], a:1, e:"Abstraction focuses on 'what' an object does rather than 'how' it does it, reducing complexity for the user."},
+    {q:"What is the output?\n\nclass A:\n    def __init__(self): self.__x = 5\na = A(); print(a._A__x)", o:["Error", "__x", "0", "5"], a:3, e:"This demonstrates name mangling. Private variable __x is renamed to _ClassName__attribute internally."},
+    {q:"What is the output in Multiple Inheritance?\n\nclass A: \n    def show(self): print('A')\nclass B: \n    def show(self): print('B')\nclass C(A, B): pass\nc = C(); c.show()", o:["A", "B", "AB", "Error"], a:0, e:"Python follows Method Resolution Order (MRO). Since 'A' is listed first in 'class C(A, B)', its method is chosen."},
+    {q:"Which function returns the Method Resolution Order list?", o:["mro()", "method()", "resolve()", "order()"], a:0, e:"ClassName.mro() or ClassName.__mro__ reveals the search path for attributes and methods."},
+    {q:"What is the output?\n\nclass A: x = 10\nclass B(A): x = 20\nb = B(); print(super(B, b).x)", o:["10", "20", "Error", "None"], a:0, e:"super() skips the current class scope and looks for the attribute in the parent class (A)."},
+    {q:"What is 'Duck Typing'?", o:["Strict types", "Object behavior-based typing", "Constructor inheritance", "Multiple creation"], a:1, e:"Duck typing refers to the idea that an object's suitability is determined by the presence of certain methods/properties, not its explicit type."},
+    {q:"What is the output?\n\nclass A: \n    def show(self): return 'A'\nclass B(A): \n    def show(self): return super().show() + 'B'\nb = B(); print(b.show())", o:["B", "AB", "A", "Error"], a:1, e:"The child method calls the parent's 'show' via super() and appends its own string."},
+    {q:"Which concept uses the same method name but different logic in different classes?", o:["Inheritance", "Polymorphism", "Encapsulation", "Composition"], a:1, e:"Polymorphism allows different class types to implement the same method name uniquely."},
+    {q:"What is the output?\n\nclass A: pass\nclass B(A): pass\nprint(issubclass(B, A))", o:["False", "Error", "True", "None"], a:2, e:"issubclass() checks the inheritance hierarchy. Since B derives from A, it returns True."},
+    {q:"What is 'Composition' in OOP?", o:["One class contains another class object", "Method overriding", "Multiple inheritance", "Encapsulation only"], a:0, e:"Composition represents a 'has-a' relationship where a class uses instances of other classes as attributes."},
+    {q:"What is the output?\n\nclass Engine: \n    def start(self): return 'Started'\nclass Car: \n    def __init__(self): self.e = Engine()\nc = Car(); print(c.e.start())", o:["Engine", "Started", "Error", "start"], a:1, e:"The Car object starts its internal Engine object, demonstrating composition."},
+    {q:"Which principle prevents direct access to internal data from outside?", o:["Inheritance", "Encapsulation", "Recursion", "Polymorphism"], a:1, e:"Encapsulation uses access modifiers (private/protected) to shield internal state."},
+    {q:"What is the output?\n\nclass A: \n    def __str__(self): return 'Python'\na = A(); print(a)", o:["A", "object", "Python", "Error"], a:2, e:"__str__ is called by print() and str() to provide a human-readable string representation of the object."},
+    {q:"Which magic method overloads the '+' operator?", o:["__sum__", "__plus__", "__add__", "__concat__"], a:2, e:"__add__ is the magic method responsible for defining addition behavior for custom objects."},
+    {q:"What is the output?\n\nclass A: \n    def __len__(self): return 5\na = A(); print(len(a))", o:["Error", "0", "1", "5"], a:3, e:"The built-in len() function internally calls the object's __len__ magic method."},
+    {q:"Which inheritance pattern is most likely to cause the 'Diamond Problem'?", o:["Single", "Multiple", "Hierarchical", "Multilevel"], a:1, e:"The Diamond Problem occurs in Multiple Inheritance when two subclasses inherit from the same parent and a third class inherits from both."},
+    {q:"What is the output?\n\nclass A: \n    def __init__(self): print('A')\nclass B(A): \n    def __init__(self): super().__init__(); print('B')\nb = B()", o:["B", "A", "A B", "Error"], a:2, e:"The child constructor calls the parent constructor via super() first, resulting in 'A' then 'B'."},
+    {q:"Which magic method is called when an object is printed?", o:["__len__", "__str__", "__repr__", "__call__"], a:1, e:"print(obj) defaults to calling __str__; if not defined, it falls back to __repr__."},
+    {q:"What is the output?\n\nclass Demo: pass\nd = Demo(); print(type(d) == Demo)", o:["False", "True", "Error", "None"], a:1, e:"An object's type is indeed its class constructor."},
+    {q:"Which OOP principle represents an 'is-a' relationship?", o:["Composition", "Encapsulation", "Inheritance", "Aggregation"], a:2, e:"Inheritance models 'is-a' (a Car is a Vehicle); Composition models 'has-a' (a Car has an Engine)."},
+    {q:"What is runtime polymorphism in Python?", o:["Constructor execution", "Method overriding", "Variable declaration", "Function definition"], a:1, e:"Overrides are resolved at runtime based on the actual object type, providing dynamic behavior."},
+    {q:"Which feature allows the same '+' operator to add numbers and concatenate strings?", o:["Method hiding", "Operator overloading", "Encapsulation", "Constructor chaining"], a:1, e:"Operator overloading allows standard operators to have different implementations based on argument types."},
+    {q:"What is the output?\n\nclass A: pass\na = A()\nprint(object.__class__.__name__)", o:["type", "object", "class", "A"], a:0, e:"The base 'object' in Python is itself an instance of 'type'."},
+    {q:"Which concept wraps data and methods into a single unit?", o:["Encapsulation", "Regex", "File handling", "Recursion"], a:0, e:"Encapsulation is the fundamental wrapping of state (data) and behavior (methods) into a class."},
+    {q:"What is the output?\n\nclass A: pass\nclass B(A): pass\nclass C(B): pass\nprint(C.mro()[1].__name__)", o:["A", "B", "C", "object"], a:1, e:"MRO for C is [C, B, A, object]. Index 1 is class 'B'."},
+    {q:"Which technical topic is considered crucial for Python OOP interviews?", o:["Printing variables", "MRO and super()", "Comments", "Input function"], a:1, e:"Method Resolution Order and the complex behavior of super() are frequent advanced interview topics."},
+    {q:"Which concept is critical for building large-scale, modular software?", o:["Encapsulation", "Abstraction", "Inheritance", "All of these"], a:3, e:"Successful software architecture requires balancing security (Encapsulation), simplicity (Abstraction), and reuse (Inheritance)."}
+];
+
+let cur = 0;
+let score = 0;
+let answers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const container = document.getElementById('opt-list');
+    container.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (answers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === answers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        container.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (answers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Architect Analysis:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').innerText = cur === quizData.length - 1 ? 'Finish Simulation' : 'Next';
+}
+
+function selectOption(idx) {
+    if (answers[cur] !== null) return;
+    answers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showResults();
+    } else {
+        loadQ();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Senior Architect! You have a masterful understanding of Python OOPs and MRO logic.";
+    else if(pct >= 70) msg = "Object-Oriented Pro. You have a strong grasp of inheritance and magic methods.";
+    else msg = "TypeError Detected: Please review super(), MRO, and Encapsulation rules.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

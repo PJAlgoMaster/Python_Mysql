@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Basics Mastery - 45 MCQ Trainer</title>
+<style>
+    :root {
+        --py-yellow: #ffde57;
+        --py-blue: #4584b6;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-dark: #2d3436;
+    }
+    body { 
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 20px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 850px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 30px; 
+        border-radius: 15px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    .header { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 10px; 
+        color: #636e72; 
+        font-family: sans-serif;
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 10px; 
+        border-radius: 5px; 
+        margin-bottom: 30px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: linear-gradient(90deg, var(--py-blue), var(--py-yellow)); 
+        width: 0%; 
+        transition: 0.4s ease-in-out; 
+    }
+    .q-box h2 { 
+        font-size: 1.15rem; 
+        color: var(--text-dark); 
+        line-height: 1.6; 
+        margin-bottom: 25px; 
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 5px solid var(--py-blue);
+        white-space: pre-wrap;
+    }
+    .opt { 
+        display: block; 
+        padding: 15px 20px; 
+        margin-bottom: 12px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 10px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1.05rem;
+        font-family: sans-serif;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--py-blue); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; 
+        padding: 20px; 
+        border-radius: 10px; 
+        background: #fffdf2; 
+        border-left: 6px solid var(--py-yellow); 
+        display: none; 
+        animation: slideUp 0.4s ease;
+        line-height: 1.6;
+        font-family: sans-serif;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 40px; 
+        padding-top: 20px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 12px 32px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 1rem; 
+        transition: 0.3s; 
+        font-family: sans-serif;
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; font-family: sans-serif; }
+    .final-score { font-size: 4.5rem; color: #000037; font-weight: 800; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1/45</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Compiling Python Script...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Script Execution Finished!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; margin-bottom: 30px; color: #636e72;"></p>
+        <button class="btn-next" onclick="location.reload()">Restart Interpreter</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"What will be the output of the following code?\n\nx = 10\ny = '10'\nprint(x == int(y))", o:["False", "10", "True", "Error"], a:2, e:"int(y) converts the string '10' into the integer 10. The comparison 10 == 10 then evaluates to True."},
+    {q:"What is the data type of the variable value?\n\nvalue = 7.0", o:["int", "float", "complex", "str"], a:1, e:"Numbers containing decimal points are always treated as floating-point numbers (float) in Python."},
+    {q:"What will be printed?\n\nname = 'Python'\nprint(name[0])", o:["y", "P", "Python", "Error"], a:1, e:"Python uses 0-based indexing for sequences. name[0] accesses the very first character of the string."},
+    {q:"What will be the output?\n\na = 5\nb = 2\nprint(a // b)", o:["2.5", "3", "2", "2.0"], a:2, e:"// is the floor division operator. It divides the numbers and rounds down to the nearest whole integer."},
+    {q:"Which keyword is used to define a function in Python?", o:["function", "define", "func", "def"], a:3, e:"The 'def' keyword (short for define) is used to begin a function header."},
+    {q:"What will be the output?\n\nx = '5'\ny = 2\nprint(int(x) + y)", o:["52", "7", "Error", "5+2"], a:1, e:"int(x) casts the string '5' to the integer 5. Adding 2 results in 7."},
+    {q:"What will this code print?\n\nfor i in range(3):\n    print(i)", o:["1 2 3", "0 1 2", "0 1 2 3", "1 2"], a:1, e:"range(n) generates a sequence from 0 up to, but not including, n. So range(3) is 0, 1, 2."},
+    {q:"What is the output?\n\nx = 8\nif x > 5:\n    print('A')\nelse:\n    print('B')", o:["B", "Error", "A", "Nothing"], a:2, e:"Since 8 is greater than 5, the if-block executes and prints 'A'."},
+    {q:"Which of the following is mutable?", o:["tuple", "string", "list", "int"], a:2, e:"Lists are mutable, meaning their elements can be changed in-place. Tuples, strings, and ints are immutable."},
+    {q:"What will be the output?\n\nprint(type(True))", o:["int", "bool", "float", "str"], a:1, e:"True and False belong to the boolean (bool) data type."},
+    {q:"What will be printed?\n\nx = 3\nx += 2\nprint(x)", o:["3", "2", "5", "6"], a:2, e:"x += 2 is shorthand for x = x + 2. Starting at 3, the new value is 5."},
+    {q:"What is the output?\n\nprint(len('Python'))", o:["5", "6", "7", "Error"], a:1, e:"The len() function returns the number of items in a sequence. 'Python' has 6 characters."},
+    {q:"What will be printed?\n\na = [1, 2, 3]\nprint(a[-1])", o:["1", "2", "3", "Error"], a:2, e:"Python supports negative indexing. -1 refers to the last item in a list."},
+    {q:"What is the output?\n\nprint('2' * 3)", o:["6", "222", "Error", "23"], a:1, e:"When a string is multiplied by an integer, Python repeats the string that many times."},
+    {q:"Which loop is best when number of iterations is known?", o:["while", "infinite", "recursive", "for"], a:3, e:"For-loops are designed for iterating over a sequence where the length or range is defined."},
+    {q:"What will be the output?\n\nx = [1, 2]\ny = x\ny.append(3)\nprint(x)", o:["[1, 2]", "[1, 2, 3]", "Error", "[3]"], a:1, e:"Assignment (y = x) does not copy a list; it makes both variables point to the same object. Modifying y modifies x."},
+    {q:"What will be printed?\n\ndef show():\n    return\nprint(show())", o:["0", "False", "None", "Error"], a:2, e:"In Python, if a function ends without a return statement or with an empty return, it returns 'None'."},
+    {q:"What will be the output?\n\nx = 5\nif x > 2:\n    if x < 10:\n        print('YES')", o:["NO", "YES", "Error", "Nothing"], a:1, e:"This is a nested if. Since 5 is > 2 AND 5 is < 10, 'YES' is printed."},
+    {q:"What is the output?\n\nfor i in range(1, 5, 2):\n    print(i)", o:["1 2 3 4", "1 3", "2 4", "1 3 5"], a:1, e:"range(start, stop, step) starts at 1, goes up to 5, jumping by 2. So: 1, 3."},
+    {q:"What will be the output?\n\nprint(bool(''))", o:["True", "False", "Error", "None"], a:1, e:"Empty sequences (strings, lists, tuples) evaluate to False in a boolean context."},
+    {q:"What will this code print?\n\nx = '7'\nprint(type(int(x)))", o:["str", "float", "int", "bool"], a:2, e:"The int() function explicitly changes the type to integer."},
+    {q:"What is the output?\n\ndef add(a, b=2):\n    return a + b\n\nprint(add(3))", o:["2", "3", "5", "Error"], a:2, e:"Since only 'a' was provided, 'b' uses its default value of 2. 3 + 2 = 5."},
+    {q:"What will be printed?\n\nx = 0\nwhile x < 3:\n    print(x)\n    x += 1", o:["0 1 2", "1 2 3", "0 1 2 3", "Infinite"], a:0, e:"The loop prints 0, 1, and 2. When x becomes 3, the condition x < 3 is False."},
+    {q:"Which operator checks object identity?", o:["==", "=", "is", "in"], a:2, e:"'==' checks for equality (values), while 'is' checks if two variables point to the exact same memory location (identity)."},
+    {q:"What is the output?\n\na = 4\nb = 2\nprint(a ** b)", o:["6", "8", "16", "12"], a:2, e:"The ** operator is used for exponentiation. 4 to the power of 2 is 16."},
+    {q:"What will be printed?\n\nx = [1,2,3]\nprint(2 in x)", o:["False", "Error", "True", "None"], a:2, e:"The 'in' operator checks for membership in a collection. 2 is a member of [1,2,3]."},
+    {q:"What is the output?\n\nprint(type(2 + 3.0))", o:["int", "float", "complex", "str"], a:1, e:"In an expression with an int and a float, Python promotes the result to a float to maintain precision."},
+    {q:"What will be printed?\n\ndef test():\n    x = 5\n\nprint(x)", o:["5", "None", "Error", "0"], a:2, e:"x is defined inside the function's local scope. It cannot be accessed from the global scope outside the function."},
+    {q:"What is the output?\n\nprint('Python'.lower())", o:["PYTHON", "python", "Python", "Error"], a:1, e:".lower() is a string method that returns a copy of the string in all lowercase."},
+    {q:"What will be the output?\n\nx = [1,2]\nprint(x * 2)", o:["[1,2,1,2]", "[2,4]", "Error", "[1,1,2,2]"], a:0, e:"Like strings, multiplying a list repeats its contents within a single list."},
+    {q:"What will be the output?\n\nx = '10'\ny = 10\nprint(x == y)", o:["True", "False", "10", "Error"], a:1, e:"In Python, a string and an integer are never equal, even if the string contains digits."},
+    {q:"What will be printed?\n\ndef func(a=[]):\n    a.append(1)\n    return a\n\nprint(func())\nprint(func())", o:["[1] [1]", "[1] [1,1]", "[1,1] [1]", "Error"], a:1, e:"Default arguments for functions are evaluated once at definition. The same list object is used for all calls."},
+    {q:"What is the output?\n\nfor i in range(3):\n    pass\nprint(i)", o:["0", "1", "2", "Error"], a:2, e:"Loop variables in Python leak into the surrounding scope. 'i' remains 2 after the loop completes."},
+    {q:"What will be printed?\n\nx = [1,2,3]\nprint(x[3])", o:["3", "None", "Error", "0"], a:2, e:"Valid indices for a 3-item list are 0, 1, and 2. index 3 triggers an IndexError."},
+    {q:"What is the output?\n\nprint(bool([0]))", o:["False", "True", "0", "Error"], a:1, e:"A list containing any item (even 0) is non-empty and thus evaluates to True."},
+    {q:"What will be printed?\n\nx = 5\ndef show():\n    global x\n    x = 10\n\nshow()\nprint(x)", o:["5", "10", "Error", "None"], a:1, e:"The 'global' keyword allows you to modify a variable defined in the global scope from within a function."},
+    {q:"What is the output?\n\nprint(0.1 + 0.2 == 0.3)", o:["True", "False", "0.3", "Error"], a:1, e:"Due to binary floating-point representation, 0.1 + 0.2 is actually 0.30000000000000004, making the comparison False."},
+    {q:"What will be printed?\n\nx = 'abc'\nprint(x[::-1])", o:["abc", "cba", "Error", "bac"], a:1, e:"Slicing syntax [::step] with a step of -1 is a standard Python idiom for reversing a string."},
+    {q:"What is the output?\n\nprint(type(lambda x: x))", o:["function", "lambda", "object", "method"], a:0, e:"Lambda expressions create function objects. Their type is 'function'."},
+    {q:"What will be printed?\n\nx = [1,2,3]\ny = x[:]\ny.append(4)\nprint(x)", o:["[1,2,3,4]", "[1,2,3]", "Error", "[4]"], a:1, e:"x[:] creates a shallow copy of the list. Modifications to y do not affect x."},
+    {q:"What is the output?\n\nprint(not True and False)", o:["True", "False", "Error", "None"], a:1, e:"'not' has higher precedence than 'and'. So it evaluates as (not True) and False -> False and False -> False."},
+    {q:"What will be printed?\n\nfor i in range(2):\n    for j in range(2):\n        print(i, j)\n\nHow many times will print() execute?", o:["2", "3", "4", "5"], a:2, e:"The inner loop runs twice for every iteration of the outer loop. 2 * 2 = 4."},
+    {q:"What is the output?\n\nx = (1,2,3)\nx[0] = 5\nprint(x)", o:["(5,2,3)", "Error", "(1,2,3)", "None"], a:1, e:"Tuples are immutable; attempting to modify an element after creation results in a TypeError."},
+    {q:"What will be printed?\n\nprint('5' > '12')", o:["True", "False", "Error", "5"], a:0, e:"String comparison is lexicographical (character by character). '5' is compared to '1', and '5' is greater."},
+    {q:"What is the output?\n\nx = 5\ndef test():\n    x = x + 1\n    print(x)\n\ntest()", o:["6", "5", "Error", "None"], a:2, e:"Because 'x' is assigned to inside the function, it is treated as local. Accessing it before assignment causes an UnboundLocalError."}
+];
+
+let cur = 0;
+let score = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const container = document.getElementById('opt-list');
+    container.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (userAnswers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === userAnswers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        container.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (userAnswers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Traceback Logic:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('prev-btn').disabled = cur === 0;
+    document.getElementById('next-btn').innerText = cur === quizData.length - 1 ? 'Finish Script' : 'Next';
+}
+
+function selectOption(idx) {
+    if (userAnswers[cur] !== null) return;
+    userAnswers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showResults();
+    } else {
+        loadQ();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Pythonista Level! You understand memory management, scope, and types perfectly.";
+    else if(pct >= 70) msg = "Competent Developer. You have a solid grasp of basic Python syntax.";
+    else msg = "Syntax Error: Review global vs local scope and default mutable arguments to improve.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

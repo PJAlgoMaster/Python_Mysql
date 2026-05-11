@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Tuple & Set Mastery - 80 MCQ Trainer</title>
+<style>
+    :root {
+        --py-blue: #3776ab;
+        --py-yellow: #ffde57;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-dark: #2d3436;
+    }
+    body { 
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 20px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 900px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 30px; 
+        border-radius: 15px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    /* STICKY TOPICS HEADER */
+    .topics-header {
+        background: #f1f6ff;
+        border: 2px solid var(--py-blue);
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 25px;
+        font-family: sans-serif;
+        font-size: 0.85rem;
+    }
+    .topics-header h4 { margin: 0 0 10px 0; color: #000037; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+    .topics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 5px; color: #444; }
+    .topic-item { display: flex; align-items: center; }
+    .topic-item::before { content: "•"; color: var(--py-blue); font-weight: bold; margin-right: 8px; }
+
+    .header-ui { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 10px; 
+        color: #636e72; 
+        font-family: sans-serif;
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 10px; 
+        border-radius: 5px; 
+        margin-bottom: 30px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: linear-gradient(90deg, var(--py-blue), var(--py-yellow)); 
+        width: 0%; 
+        transition: 0.4s ease-in-out; 
+    }
+    .q-box h2 { 
+        font-size: 1.15rem; 
+        color: var(--text-dark); 
+        line-height: 1.6; 
+        margin-bottom: 25px; 
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 5px solid var(--py-blue);
+        white-space: pre-wrap;
+    }
+    .opt { 
+        display: block; 
+        padding: 15px 20px; 
+        margin-bottom: 12px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 10px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1.05rem;
+        font-family: sans-serif;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--py-blue); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; 
+        padding: 20px; 
+        border-radius: 10px; 
+        background: #fffdf2; 
+        border-left: 6px solid var(--py-yellow); 
+        display: none; 
+        animation: slideUp 0.4s ease;
+        line-height: 1.6;
+        font-family: sans-serif;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 40px; 
+        padding-top: 20px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 12px 32px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 1rem; 
+        transition: 0.3s; 
+        font-family: sans-serif;
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; font-family: sans-serif; }
+    .final-score { font-size: 4.5rem; color: #000037; font-weight: 800; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <!-- PERSISTENT TOPICS SECTION -->
+    <div class="topics-header">
+        <h4>Modules Covered in this Session</h4>
+        <div class="topics-grid">
+            <div class="topic-item">Tuple Operations & Indexing</div>
+            <div class="topic-item">Packing & Unpacking</div>
+            <div class="topic-item">Immutability & Integrity</div>
+            <div class="topic-item">Set Operations (Mathematical)</div>
+            <div class="topic-item">add, remove, discard, pop</div>
+            <div class="topic-item">Union, Intersection, Diff</div>
+            <div class="topic-item">Symmetric Difference</div>
+            <div class="topic-item">frozenset Essentials</div>
+            <div class="topic-item">Hashing & Object ID</div>
+            <div class="topic-item">Membership Testing</div>
+            <div class="topic-item">Time Complexity Analysis</div>
+            <div class="topic-item">Error Handling Logic</div>
+            <div class="topic-item">Interview Trap Scenarios</div>
+            <div class="topic-item">Advanced Sequence Slicing</div>
+        </div>
+    </div>
+
+    <div id="quiz-ui">
+        <div class="header-ui">
+            <span id="q-label">Question 1/80</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Parsing Python Structures...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Interpreter Cycle Finished!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; margin-bottom: 30px; color: #636e72;"></p>
+        <button class="btn-next" onclick="location.reload()">Reset Trainer</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"What will be the output?\nt = (1, 2, 3)\nprint(t[1])", o:["1", "2", "3", "Error"], a:1, e:"Tuple indexing starts from 0, so index 1 refers to the second element (2)."},
+    {q:"Which statement correctly creates a single-element tuple?", o:["(5)", "(5,)", "{5}", "[5]"], a:1, e:"A trailing comma is mandatory to distinguish a single-element tuple from an integer inside parentheses."},
+    {q:"What is the output?\nt = (10, 20, 30)\nprint(t[-1])", o:["10", "20", "30", "Error"], a:2, e:"Negative indexing accesses elements from the end. -1 refers to the very last element."},
+    {q:"What is the output?\nt = (1, 2, 3, 4)\nprint(t[1:3])", o:["(1, 2)", "(2, 3)", "(3, 4)", "(2, 3, 4)"], a:1, e:"Slicing [start:stop] starts at 'start' and stops exactly before 'stop'. Index 1 is 2, index 2 is 3."},
+    {q:"What is the output?\na, b = (100, 200)\nprint(a)", o:["100", "200", "(100,200)", "Error"], a:0, e:"Tuple unpacking assigns the elements of the tuple to variables on the left sequentially."},
+    {q:"What happens here?\nt = (1, 2, 3)\nt[0] = 10", o:["Changes successfully", "IndexError", "TypeError", "ValueError"], a:2, e:"Tuples are immutable; once created, you cannot modify their contents. This results in a TypeError."},
+    {q:"What is the output?\nt = (1, 2) + (3, 4)\nprint(t)", o:["(1,2,3,4)", "(4,3,2,1)", "((1,2),(3,4))", "Error"], a:0, e:"The '+' operator concatenates tuples, creating a new tuple with the combined elements."},
+    {q:"What is the output?\nt = (1, 2)\nprint(t * 2)", o:["(1,2)", "(1,2,1,2)", "(2,4)", "Error"], a:1, e:"The '*' operator repeats the sequence 'n' times within a new tuple."},
+    {q:"What is the output?\nprint(type((5)))", o:["tuple", "int", "list", "set"], a:1, e:"Without a trailing comma, (5) is just an integer surrounded by redundant parentheses."},
+    {q:"What is the output?\nt = tuple('abc')\nprint(t)", o:["('abc')", "('a','b','c')", "['a','b','c']", "Error"], a:1, e:"The tuple() constructor iterates through the string 'abc' and places each character as an item."},
+    {q:"What is the output?\ns = {1, 2, 2, 3}\nprint(s)", o:["{1,2,2,3}", "{1,2,3}", "[1,2,3]", "Error"], a:1, e:"Sets are unordered collections that automatically remove duplicate values."},
+    {q:"What does the add() method do in a Set?", o:["Removes element", "Adds one element", "Adds multiple elements", "Clears set"], a:1, e:"add() inserts a single hashable element into the set."},
+    {q:"What is the output?\ns = {1,2}\ns.add(3)\nprint(s)", o:["{1,2}", "{1,2,3}", "[1,2,3]", "Error"], a:1, e:"Since 3 was not in the set, add(3) inserts it successfully."},
+    {q:"What happens here?\ns = {1,2}\ns.remove(5)", o:["Removes nothing", "KeyError", "ValueError", "Returns False"], a:1, e:"The remove() method raises a KeyError if the element you are trying to remove is not present in the set."},
+    {q:"What happens here?\ns = {1,2}\ns.discard(5)\nprint(s)", o:["Error", "{1,2}", "{1,2,5}", "None"], a:1, e:"Unlike remove(), discard() will do nothing and raise no error if the element is missing."},
+    {q:"What is the output?\na = {1,2} ; b = {2,3}\nprint(a | b)", o:["{2}", "{1,2,3}", "{1,3}", "Error"], a:1, e:"The pipe (|) operator performs a Set Union, returning all unique elements from both sets."},
+    {q:"What is the output?\na = {1,2} ; b = {2,3}\nprint(a & b)", o:["{1}", "{2}", "{3}", "{1,2,3}"], a:1, e:"The ampersand (&) operator performs a Set Intersection, returning only elements present in both sets."},
+    {q:"What is the output?\na = {1,2,3} ; b = {2}\nprint(a - b)", o:["{2}", "{1,3}", "{1,2,3}", "Error"], a:1, e:"The minus (-) operator performs a Set Difference, returning elements in 'a' that are not in 'b'."},
+    {q:"What is the output?\na = {1,2} ; b = {2,3}\nprint(a ^ b)", o:["{2}", "{1,2,3}", "{1,3}", "Error"], a:2, e:"The caret (^) operator performs Symmetric Difference, returning elements present in either set but NOT both."},
+    {q:"What is the output?\ns = set('hello')\nprint(len(s))", o:["3", "4", "5", "6"], a:1, e:"The string 'hello' has two 'l's. The set removes the duplicate, resulting in {'h', 'e', 'l', 'o'} with a length of 4."},
+    {q:"What is the output?\nprint(2 in {1,2,3})", o:["True", "False", "Error", "None"], a:0, e:"Membership testing ('in') checks if the element exists. Since 2 is in the set, it returns True."},
+    {q:"What is the output?\nf = frozenset([1,2,3])\nprint(type(f))", o:["set", "frozenset", "tuple", "Error"], a:1, e:"frozenset is a built-in immutable version of a Python set."},
+    {q:"What happens here?\nf = frozenset([1,2])\nf.add(3)", o:["{1,2,3}", "Error", "frozenset({1,2,3})", "None"], a:1, e:"frozensets are immutable; they do not have an add() method. This triggers an AttributeError."},
+    {q:"Which object is hashable (can be a set element)?", o:["[1,2]", "{1,2}", "(1,2)", "{'a':1}"], a:2, e:"Only immutable objects are generally hashable. Tuples (if they contain immutables) are hashable, whereas lists, sets, and dicts are not."},
+    {q:"What is the output?\nprint(hash((1,2,3)))", o:["Error", "Integer hash value", "Tuple object", "None"], a:1, e:"Since the tuple contains only integers (immutable), it is hashable and returns its unique hash integer."},
+    {q:"What is the output?\nt = (1,[2,3])\nt[1].append(4)\nprint(t)", o:["(1,[2,3])", "(1,[2,3,4])", "Error", "(1,4)"], a:1, e:"Even though the tuple is immutable, it holds a reference to a mutable list. Changing the list's contents is allowed and reflects in the tuple."},
+    {q:"What is the output?\na, *b = (1,2,3,4)\nprint(b)", o:["(2,3,4)", "[2,3,4]", "(1,2,3)", "Error"], a:1, e:"Extended iterable unpacking using '*' always gathers the remaining elements into a list, not a tuple."},
+    {q:"What is the output?\nt = ((1,2),(3,4))\nprint(t[1][0])", o:["1", "2", "3", "4"], a:2, e:"t[1] accesses the second tuple (3,4). Then [0] accesses the first element of that sub-tuple (3)."},
+    {q:"What is the output?\ns = {1,2,3}\nprint(s.pop())", o:["Always 1", "Always 3", "Random existing element", "Error"], a:2, e:"Sets are unordered. pop() removes and returns an arbitrary element; you cannot predict which one it will be."},
+    {q:"What is the output?\na = {1,2}\nb = {1,2,3}\nprint(a < b)", o:["True", "False", "Error", "None"], a:0, e:"The '<' operator on sets checks if 'a' is a proper subset of 'b'. Since all elements of 'a' are in 'b' and 'b' is larger, it is True."},
+    {q:"What is the output?\ns = {}\nprint(type(s))", o:["set", "dict", "tuple", "Error"], a:1, e:"Empty curly braces {} are reserved for creating an empty dictionary. Use set() for an empty set."},
+    {q:"What is the output?\ns = set()\nprint(type(s))", o:["dict", "set", "tuple", "Error"], a:1, e:"set() is the correct constructor for an empty set object."},
+    {q:"What is the output?\ns = {1,2}\ns.update([3,4])\nprint(s)", o:["{1,2}", "{1,2,3,4}", "[1,2,3,4]", "Error"], a:1, e:"update() takes an iterable and adds all its elements individually to the set."},
+    {q:"What is the output?\nprint({1,2} == {2,1})", o:["True", "False", "Error", "None"], a:0, e:"Sets compare based on content. Since the values are the same, order doesn't matter for equality."},
+    {q:"What is the output?\na = {1,2} ; b = frozenset([2,3])\nprint(a | b)", o:["{1,2,3}", "frozenset({1,2,3})", "Error", "(1,2,3)"], a:0, e:"When performing binary operations between a set and a frozenset, the type of the result matches the type of the left-hand operand."},
+    {q:"What is the output?\na = {1,2,3} ; b = {3,4}\nprint(a.isdisjoint(b))", o:["True", "False", "Error", "None"], a:1, e:"isdisjoint() returns True only if the sets have no elements in common. They share '3', so it is False."},
+    {q:"What is the output?\nt = (1,2,3)\nprint(t[::-1])", o:["(1,2,3)", "(3,2,1)", "(2,1,3)", "Error"], a:1, e:"Slicing works on tuples just like lists. [::-1] reverses the sequence."},
+    {q:"What is the output?\ns = {1,2,3}\nprint(sorted(s))", o:["{1,2,3}", "[1,2,3]", "(1,2,3)", "Error"], a:1, e:"The sorted() function always returns a new sorted list, regardless of the input iterable's type."},
+    {q:"What is the output?\nt = (1,2,3)\nprint(max(t))", o:["1", "2", "3", "Error"], a:2, e:"max() returns the largest element in the tuple."},
+    {q:"What is the output?\nt = (1,2,3)\nprint(min(t))", o:["1", "2", "3", "Error"], a:0, e:"min() returns the smallest element in the tuple."},
+    {q:"What happens here?\ns = {[1,2]}", o:["Valid set", "Nested list", "TypeError", "Empty set"], a:2, e:"You cannot place a list inside a set because lists are mutable and unhashable."},
+    {q:"What is the output?\nt = ([1,2],[3,4])\nprint(hash(t))", o:["Integer hash", "Tuple", "TypeError", "None"], a:2, e:"A tuple is only hashable if all of its elements are also hashable. Since it contains lists, the hash operation fails."},
+    {q:"What is the output?\na = {1,2} ; b = {2,3}\nprint(a.symmetric_difference(b))", o:["{2}", "{1,2,3}", "{1,3}", "Error"], a:2, e:"This method returns elements that are in set A or set B, but not both."},
+    {q:"What is the average time complexity of membership testing in Sets?", o:["O(n)", "O(log n)", "O(1)", "O(n²)"], a:2, e:"Sets are implemented using Hash Tables, allowing for constant time O(1) average lookups."},
+    {q:"What is the average time complexity of membership testing in Tuples?", o:["O(1)", "O(log n)", "O(n)", "O(n²)"], a:2, e:"Tuples are simple sequences. Checking if an element exists requires scanning potentially the entire tuple, which is O(n)."},
+    {q:"What is the output?\na = {1,2,3} ; b = {1,2,3}\nprint(a is b)", o:["True", "False", "Error", "None"], a:1, e:"'is' checks object identity (memory location). Even with identical contents, these are two separate set objects."},
+    {q:"What is the output?\nt = (1,2,[3])\nt[2].append(4)\nprint(t)", o:["(1,2,[3])", "(1,2,[3,4])", "Error", "(1,2,4)"], a:1, e:"Appending to a list inside a tuple does not change the tuple's identity or its stored reference, so it is allowed."},
+    {q:"What is the output?\nprint(hash(frozenset([1,2])))", o:["Error", "Integer hash value", "Tuple", "None"], a:1, e:"frozensets are immutable and hashable, unlike regular sets."},
+    {q:"What is the output?\na = {1,2} ; b = {1,2,3}\nprint(b.issuperset(a))", o:["True", "False", "Error", "None"], a:0, e:"b is a superset of a because all elements of a (1, 2) are present in b."},
+    {q:"What is the output?\nprint(bool(frozenset()))", o:["True", "False", "Error", "None"], a:1, e:"Empty collections in Python (sets, tuples, lists, frozensets) evaluate to False in a boolean context."},
+    {q:"What happens here?\nt = (1,2,[3])\nt[2] += [4]\nprint(t)", o:["(1,2,[3,4])", "Error only", "(1,2,[3])", "Error after modification"], a:3, e:"Tricky! The list IS modified in-place, but the '+=' operator then tries to re-assign the list back to t[2], which fails because the tuple is immutable."},
+    {q:"What happens here?\ns = set([1,[2,3]])", o:["Valid set", "Nested list", "TypeError", "Empty set"], a:2, e:"Iterating through the list is fine, but when set() tries to add the inner list [2,3] as an element, it fails (unhashable)."},
+    {q:"What is the output?\ns = {frozenset([1,2]), frozenset([3,4])}\nprint(len(s))", o:["1", "2", "3", "Error"], a:1, e:"frozensets are hashable and can be elements of another set. This set correctly holds two elements."},
+    {q:"What is the output?\nt = (1,2,3)\nprint(id(t))", o:["Memory address integer", "Tuple object", "Error", "None"], a:0, e:"The id() function returns the unique identity (memory address) integer for the object."},
+    {q:"What is the output?\na = (1,2) ; b = (1,2)\nprint(a is b)", o:["Always True", "Always False", "Implementation dependent", "Error"], a:2, e:"Due to constant interning optimization, small identical tuples might point to the same object, but this isn't guaranteed by the language spec."},
+    {q:"What is the output?\ns = {1,2,3}\ns.clear()\nprint(s)", o:["{}", "set()", "None", "Error"], a:1, e:"An empty set is printed as set() to avoid confusion with an empty dictionary {}."},
+    {q:"What is the output?\nt = ((1,2),(3,4))\nprint(sum(t[1]))", o:["3", "4", "7", "Error"], a:2, e:"t[1] is the tuple (3,4). Summing it gives 3+4=7."},
+    {q:"What is the output?\ns = {1,2,3}\nprint(all(s))", o:["True", "False", "Error", "None"], a:0, e:"all() returns True if all elements in the set are truthy. 1, 2, and 3 are all truthy."},
+    {q:"What is the output?\ns = {0,1,2}\nprint(any(s))", o:["True", "False", "Error", "None"], a:0, e:"any() returns True if at least one element is truthy. 1 and 2 are truthy."},
+    {q:"What is the output?\nt = ()\nprint(bool(t))", o:["True", "False", "Error", "None"], a:1, e:"An empty tuple has no content and is evaluated as False."},
+    {q:"What is the output?\na = {1,2} ; b = {1,2}\nprint(a == b)", o:["True", "False", "Error", "None"], a:0, e:"Sets are compared based on their unique members. Since they match, it is True."},
+    {q:"What is the output?\nt = (1,2,3,4)\nprint(t[::2])", o:["(1,3)", "(2,4)", "(1,2)", "(3,4)"], a:0, e:"The step of 2 picks the first element and then every second one: index 0 (1) and index 2 (3)."},
+    {q:"What is the output?\ns = {1,2,3}\nprint(len(s))", o:["2", "3", "4", "Error"], a:1, e:"The set contains three unique integer elements."},
+    {q:"What is the output?\nt = (1,(2,3))\nprint(t[1][1])", o:["1", "2", "3", "Error"], a:2, e:"t[1] is (2,3). t[1][1] is the second element of that, which is 3."},
+    {q:"What is the output?\na,b,c = (1,2,3)\nprint(c)", o:["1", "2", "3", "Error"], a:2, e:"Variables a, b, c get 1, 2, 3 respectively. c is 3."},
+    {q:"What is the output?\ns = {1,2}\ns.update((3,4))\nprint(s)", o:["{1,2}", "{1,2,3,4}", "(1,2,3,4)", "Error"], a:1, e:"update() accepts any iterable (like a tuple) and adds its components to the set."},
+    {q:"What is the output?\nt = (1,2,3)\nprint(4 in t)", o:["True", "False", "Error", "None"], a:1, e:"4 is not an element of the tuple, so it returns False."},
+    {q:"What is the output?\ns = {1,2,3}\nprint(5 not in s)", o:["True", "False", "Error", "None"], a:0, e:"5 is indeed missing from the set, so 'not in' evaluates to True."},
+    {q:"What is the output?\nprint(type(frozenset()))", o:["set", "frozenset", "tuple", "Error"], a:1, e:"Even when empty, the constructor returns an object of type 'frozenset'."},
+    {q:"What is the output?\na = frozenset([1,2]) ; b = frozenset([2,3])\nprint(a & b)", o:["{2}", "frozenset({2})", "(2)", "Error"], a:1, e:"Operations between two frozensets result in a new frozenset."},
+    {q:"What is the output?\ns = {1,2,3}\nprint(sum(s))", o:["5", "6", "7", "Error"], a:1, e:"1+2+3 = 6."},
+    {q:"What is the output?\nt = (1,2,3)\nprint(len(t))", o:["2", "3", "4", "Error"], a:1, e:"The tuple contains three elements."},
+    {q:"What is the output?\ns = {1,2}\nprint(type(s.pop()))", o:["set", "list", "int", "Error"], a:2, e:"pop() removes an element from the set and returns that element. Since the set contains ints, it returns an int."},
+    {q:"What is the output?\nt = (1,2,3)\nprint(t.index(2))", o:["0", "1", "2", "Error"], a:1, e:"The value 2 is at index 1 of the tuple."},
+    {q:"What is the output?\nt = (1,2,2,3)\nprint(t.count(2))", o:["1", "2", "3", "Error"], a:1, e:"The count() method returns the number of times a value appears. 2 appears twice."},
+    {q:"What happens here?\ns = {{1,2}}", o:["Nested set", "Valid syntax", "TypeError", "Empty set"], a:2, e:"Sets must contain hashable (immutable) elements. A regular set is mutable, so it cannot be an element of another set."},
+    {q:"What is the output?\na = {1,2} ; b = {3,4}\nprint(a.isdisjoint(b))", o:["True", "False", "Error", "None"], a:0, e:"The sets have no overlap, so they are disjoint. Result is True."},
+    {q:"What is the output?\nt = ((1,2),(3,4))\nprint(len(t))", o:["2", "4", "1", "Error"], a:0, e:"The outer tuple contains exactly two elements (which happen to be tuples themselves)."},
+    {q:"What is the output?\ns = set([1,2,3])\nprint(type(s))", o:["tuple", "dict", "set", "Error"], a:2, e:"The set() constructor produces an object of type 'set'."},
+    {q:"What is the output?\nt = (1,2,3)\nprint(tuple(reversed(t)))", o:["(1,2,3)", "(3,2,1)", "[3,2,1]", "Error"], a:1, e:"reversed() returns an iterator; passing it to tuple() creates the reversed tuple (3, 2, 1)."}
+];
+
+let cur = 0;
+let score = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const container = document.getElementById('opt-list');
+    container.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (userAnswers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === userAnswers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        container.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (userAnswers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Traceback & Logic:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').innerText = cur === quizData.length - 1 ? 'Finish Simulation' : 'Next';
+}
+
+function selectOption(idx) {
+    if (userAnswers[cur] !== null) return;
+    userAnswers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showResults();
+    } else {
+        loadQ();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Data Structure Guru! You have a masterful understanding of Tuples and Sets.";
+    else if(pct >= 70) msg = "Senior Developer. You have a strong grasp of Python's immutable and unique collections.";
+    else msg = "TypeError Detected: Review hashing requirements, set methods, and tuple immutability.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

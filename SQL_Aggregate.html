@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Aggregate & Grouping Mastery - 60 MCQ Trainer</title>
+<style>
+    :root {
+        --sql-blue: #00a8ff;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-dark: #2d3436;
+    }
+    body { 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 20px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 850px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 30px; 
+        border-radius: 15px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    .header { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 10px; 
+        color: #636e72; 
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 10px; 
+        border-radius: 5px; 
+        margin-bottom: 30px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: var(--sql-blue); 
+        width: 0%; 
+        transition: 0.4s ease-in-out; 
+    }
+    .q-box h2 { 
+        font-size: 1.3rem; 
+        color: var(--text-dark); 
+        line-height: 1.5; 
+        margin-bottom: 25px; 
+    }
+    .opt { 
+        display: block; 
+        padding: 15px 20px; 
+        margin-bottom: 12px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 10px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 1.05rem;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--sql-blue); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 25px; 
+        padding: 20px; 
+        border-radius: 10px; 
+        background: #e1f5fe; 
+        border-left: 6px solid var(--sql-blue); 
+        display: none; 
+        animation: slideUp 0.4s ease;
+        line-height: 1.6;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 40px; 
+        padding-top: 20px; 
+        border-top: 1px solid #eee; 
+    }
+    button { 
+        padding: 12px 32px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 1rem; 
+        transition: 0.3s; 
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; }
+    .final-score { font-size: 4.5rem; color: #000037; font-weight: 800; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1/60</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Aggregating Data...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Analysis Layer Complete!</h1>
+        <div class="final-score" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; margin-bottom: 30px; color: #636e72;"></p>
+        <button class="btn-next" onclick="location.reload()">Re-Run Analysis</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"Which aggregate function is used to calculate the total salary of employees?", o:["COUNT(salary)", "AVG(salary)", "SUM(salary)", "MAX(salary)"], a:2, e:"SUM() is used to add all numeric values of a column."},
+    {q:"Which function returns the total number of rows in a table?", o:["COUNT(*)", "COUNT(id)", "SUM(*)", "AVG(*)"], a:0, e:"COUNT(*) counts all rows including rows containing NULL values."},
+    {q:"Which aggregate function returns the highest salary?", o:["MAX(salary)", "MIN(salary)", "SUM(salary)", "COUNT(salary)"], a:0, e:"MAX() returns the largest value from a column."},
+    {q:"Which aggregate function returns the smallest salary?", o:["LOWEST(salary)", "MIN(salary)", "SMALL(salary)", "AVG(salary)"], a:1, e:"MIN() is used to find the minimum value in a column."},
+    {q:"Which function calculates the average salary?", o:["SUM(salary)", "COUNT(salary)", "AVG(salary)", "MEAN(salary)"], a:2, e:"AVG() calculates the arithmetic mean."},
+    {q:"What does COUNT(column_name) do?", o:["Counts all rows including NULL values", "Counts only non-NULL values", "Counts duplicate tables", "Counts indexes only"], a:1, e:"COUNT(column_name) ignores NULL values in the specified column."},
+    {q:"Which clause is used to group rows with the same values?", o:["ORDER BY", "GROUP BY", "HAVING", "WHERE BY"], a:1, e:"GROUP BY creates groups of rows sharing the same values in specified columns."},
+    {q:"Which clause filters grouped records?", o:["WHERE", "GROUP BY", "HAVING", "ORDER BY"], a:2, e:"HAVING filters the result of groups after aggregation has occurred."},
+    {q:"Which query correctly counts employees department-wise?", o:["SELECT dept_id, COUNT(*) FROM employees;", "SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id;", "SELECT COUNT(dept_id) GROUP BY employees;", "SELECT dept_id GROUP employees;"], a:1, e:"When using aggregate functions with normal columns, those columns must be in the GROUP BY clause."},
+    {q:"Which statement about aggregate functions is TRUE?", o:["They return multiple rows always", "They operate on a set of values", "They work only with integers", "They cannot work with NULL values"], a:1, e:"Aggregate functions process multiple rows (a set) and return a single summarized result."},
+    {q:"Which query returns the total number of unique departments?", o:["SELECT SUM(dept_id) FROM employees;", "SELECT COUNT(DISTINCT dept_id) FROM employees;", "SELECT AVG(dept_id) FROM employees;", "SELECT MAX(dept_id) FROM employees;"], a:1, e:"COUNT(DISTINCT column) is used to count only the unique entries in a column."},
+    {q:"Which aggregate function ignores NULL values?", o:["SUM()", "AVG()", "COUNT(column)", "All of the above"], a:3, e:"Standard SQL aggregate functions (SUM, AVG, MIN, MAX, COUNT(col)) ignore NULLs by default."},
+    {q:"Which clause comes before GROUP BY in SQL execution?", o:["HAVING", "ORDER BY", "WHERE", "LIMIT"], a:2, e:"The WHERE clause filters rows before they are ever grouped."},
+    {q:"Which query finds the average salary of each department?", o:["SELECT AVG(salary) FROM employees;", "SELECT dept_id, AVG(salary) FROM employees GROUP BY dept_id;", "SELECT dept_id FROM employees;", "SELECT salary, dept_id FROM employees;"], a:1, e:"Grouping by the identifier (dept_id) allows the aggregate function to calculate means per group."},
+    {q:"What is returned by COUNT(*) if the table has 10 rows?", o:["9", "10", "NULL", "Depends on NULL values"], a:1, e:"COUNT(*) counts every row in the partition regardless of individual cell content."},
+    {q:"Which aggregate function can work on text data?", o:["SUM()", "AVG()", "COUNT()", "MINUS()"], a:2, e:"COUNT() is valid for all data types; SUM and AVG require numeric values."},
+    {q:"Which keyword is mandatory with aggregate functions when non-aggregated columns are selected?", o:["ORDER BY", "HAVING", "GROUP BY", "LIMIT"], a:2, e:"In standard SQL, you must group by any column that appears in the SELECT list but not in an aggregate function."},
+    {q:"Which query finds the highest salary department-wise?", o:["SELECT dept_id, MAX(salary) FROM employees GROUP BY dept_id;", "SELECT MAX(dept_id) FROM employees;", "SELECT salary FROM employees;", "SELECT dept_id FROM employees;"], a:0, e:"Combining MAX with GROUP BY finds the peak value for every unique department."},
+    {q:"Which clause cannot be used without GROUP BY for grouped filtering?", o:["WHERE", "HAVING", "ORDER BY", "LIMIT"], a:1, e:"HAVING is intended specifically for filtering aggregated groups."},
+    {q:"What is the output type of aggregate functions?", o:["Multiple tables", "Summarized value", "Indexes", "Constraints"], a:1, e:"They condense many values into a single, meaningful summary value."},
+    {q:"Which query returns departments having more than 5 employees?", o:["SELECT dept_id FROM employees HAVING COUNT(*) > 5;", "SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id HAVING COUNT(*) > 5;", "SELECT COUNT(*) FROM employees;", "SELECT dept_id FROM employees WHERE COUNT(*) > 5;"], a:1, e:"HAVING is used because the filter depends on an aggregate calculation (COUNT)."},
+    {q:"Which clause filters rows before grouping?", o:["HAVING", "GROUP BY", "WHERE", "ORDER BY"], a:2, e:"WHERE applies to individual rows; HAVING applies to the resulting groups."},
+    {q:"Which query is INVALID?", o:["SELECT AVG(salary) FROM employees;", "SELECT dept_id, AVG(salary) FROM employees GROUP BY dept_id;", "SELECT dept_id, AVG(salary) FROM employees;", "SELECT MAX(salary) FROM employees;"], a:2, e:"This is invalid because 'dept_id' is selected but not grouped, leading to a 'non-aggregated column' error."},
+    {q:"What happens if GROUP BY is omitted while selecting normal columns with aggregate functions?", o:["SQL automatically groups rows", "Query fails", "Query ignores aggregate function", "Query returns NULL"], a:1, e:"The DBMS will throw an error because it cannot associate a single aggregate value with multiple distinct row values."},
+    {q:"Which function returns the number of unique department IDs?", o:["COUNT(dept_id)", "COUNT(ALL dept_id)", "COUNT(DISTINCT dept_id)", "SUM(DISTINCT dept_id)"], a:2, e:"DISTINCT removes duplicates from the set before the count is performed."},
+    {q:"Which query correctly filters departments with average salary above 60000?", o:["SELECT dept_id, AVG(salary) FROM employees WHERE AVG(salary) > 60000 GROUP BY dept_id;", "SELECT dept_id, AVG(salary) FROM employees GROUP BY dept_id HAVING AVG(salary) > 60000;", "SELECT AVG(salary) FROM employees;", "SELECT dept_id FROM employees;"], a:1, e:"Aggregate filters (AVG) must reside in the HAVING clause, not WHERE."},
+    {q:"Which statement is TRUE about HAVING?", o:["Works before grouping", "Cannot use aggregate functions", "Filters groups after aggregation", "Replaces GROUP BY"], a:2, e:"HAVING is the final filtering stage in the grouping lifecycle."},
+    {q:"Which aggregate function can calculate total sales?", o:["SUM()", "COUNT()", "MIN()", "AVG()"], a:0, e:"SUM() provides the mathematical total of numeric values."},
+    {q:"Which query counts employees in each department excluding NULL department IDs?", o:["SELECT COUNT(dept_id) FROM employees;", "SELECT dept_id, COUNT(dept_id) FROM employees GROUP BY dept_id;", "SELECT COUNT(*) FROM employees;", "SELECT AVG(dept_id) FROM employees;"], a:1, e:"Selecting the column and grouping by it will effectively create groups for each non-null ID."},
+    {q:"Which query returns the minimum salary among all departments?", o:["SELECT MIN(salary) FROM employees;", "SELECT MAX(salary) FROM employees;", "SELECT AVG(salary) FROM employees;", "SELECT COUNT(salary) FROM employees;"], a:0, e:"MIN() finds the lowest single value in the entire specified range."},
+    {q:"Which clause is executed after GROUP BY?", o:["WHERE", "FROM", "HAVING", "SELECT"], a:2, e:"SQL parses GROUP BY first, then applies the HAVING filter to those groups."},
+    {q:"Which query calculates total salary department-wise?", o:["SELECT dept_id, SUM(salary) FROM employees GROUP BY dept_id;", "SELECT SUM(dept_id) FROM employees;", "SELECT salary FROM employees;", "SELECT dept_id FROM employees;"], a:0, e:"Standard grouping syntax to calculate totals per category."},
+    {q:"Which aggregate function is most suitable for finding attendance percentage averages?", o:["AVG()", "COUNT()", "SUM()", "MIN()"], a:0, e:"AVG() is the go-to for all mean/average calculations."},
+    {q:"Which query returns the department with the highest average salary?", o:["SELECT dept_id, AVG(salary) FROM employees GROUP BY dept_id ORDER BY AVG(salary) DESC;", "SELECT MAX(salary) FROM employees;", "SELECT salary FROM employees;", "SELECT COUNT(*) FROM employees;"], a:0, e:"By sorting the average results in descending order, the top row becomes the highest average."},
+    {q:"Which aggregate function does NOT work on character data?", o:["COUNT()", "MIN()", "MAX()", "SUM()"], a:3, e:"You cannot perform a mathematical SUM on strings/characters."},
+    {q:"Which query is best to count employees having salary greater than 50000?", o:["SELECT COUNT(*) FROM employees WHERE salary > 50000;", "SELECT SUM(salary) FROM employees;", "SELECT AVG(salary) FROM employees;", "SELECT salary FROM employees;"], a:0, e:"WHERE filters the rows first, then COUNT(*) provides the tally of those survivors."},
+    {q:"What does AVG() internally use?", o:["COUNT() and SUM()", "MAX() and MIN()", "DISTINCT() only", "GROUP BY only"], a:0, e:"The average is logically the SUM of values divided by the COUNT of values."},
+    {q:"Which query returns departments with exactly 3 employees?", o:["SELECT dept_id FROM employees WHERE COUNT(*) = 3;", "SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id HAVING COUNT(*) = 3;", "SELECT COUNT(*) FROM employees;", "SELECT dept_id FROM employees;"], a:1, e:"Conditions involving row counts per group must be handled in HAVING."},
+    {q:"Which aggregate function can identify the earliest joining year?", o:["MAX()", "COUNT()", "MIN()", "AVG()"], a:2, e:"In chronological terms, the 'minimum' date/year is the earliest one."},
+    {q:"Which query returns the total number of non-NULL salaries?", o:["SELECT COUNT(salary) FROM employees;", "SELECT COUNT(*) FROM employees;", "SELECT SUM(salary) FROM employees;", "SELECT AVG(salary) FROM employees;"], a:0, e:"COUNT(column_name) skips NULL entries, unlike COUNT(*)."},
+    {q:"Which query returns departments where total salary exceeds 500000?", o:["SELECT dept_id, SUM(salary) FROM employees GROUP BY dept_id HAVING SUM(salary) > 500000;", "SELECT SUM(salary) FROM employees;", "SELECT dept_id FROM employees;", "SELECT COUNT(*) FROM employees;"], a:0, e:"Aggregates (SUM) must be filtered after grouping using HAVING."},
+    {q:"Which statement about COUNT(*) and COUNT(column) is TRUE?", o:["Both ignore NULL values", "Both count NULL values", "COUNT(*) counts rows, COUNT(column) ignores NULLs", "COUNT(column) counts tables only"], a:2, e:"This is a critical distinction: star counts the structure, column name counts the data content."},
+    {q:"Which query is logically correct?", o:["SELECT dept_id, AVG(salary) FROM employees HAVING AVG(salary) > 50000 GROUP BY dept_id;", "SELECT dept_id, AVG(salary) FROM employees GROUP BY dept_id HAVING AVG(salary) > 50000;", "SELECT AVG(salary) GROUP BY dept_id;", "SELECT dept_id HAVING AVG(salary) > 50000;"], a:1, e:"GROUP BY must precede HAVING in the query syntax."},
+    {q:"Which aggregate function is most expensive on very large datasets?", o:["COUNT(*)", "MIN()", "MAX()", "Depends on indexing and plan"], a:3, e:"Performance depends heavily on whether the column is indexed and the engine's optimizer efficiency."},
+    {q:"Which query finds duplicate department IDs?", o:["SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id HAVING COUNT(*) > 1;", "SELECT dept_id FROM employees;", "SELECT COUNT(*) FROM employees;", "SELECT AVG(dept_id) FROM employees;"], a:0, e:"Duplicate detection is the standard use case for grouping by a column and filtering for COUNT > 1."},
+    {q:"Which query returns only groups formed after filtering salary > 40000?", o:["SELECT dept_id, COUNT(*) FROM employees WHERE salary > 40000 GROUP BY dept_id;", "SELECT dept_id FROM employees;", "SELECT COUNT(*) FROM employees;", "SELECT AVG(salary) FROM employees;"], a:0, e:"WHERE excludes rows before the grouping process begins."},
+    {q:"Which clause should be used to filter rows before aggregate calculations?", o:["HAVING", "GROUP BY", "WHERE", "ORDER BY"], a:2, e:"WHERE acts as the first-level gatekeeper for row entry into the calculation engine."},
+    {q:"Which query gives the second highest average department salary?", o:["SELECT dept_id, AVG(salary) FROM employees GROUP BY dept_id ORDER BY AVG(salary) DESC LIMIT 1,1;", "SELECT MAX(salary) FROM employees;", "SELECT AVG(salary) FROM employees;", "SELECT dept_id FROM employees;"], a:0, e:"Sorting descending and using LIMIT offset 1 skips the max and returns the second rank."},
+    {q:"Which aggregate function is commonly used in dashboards for KPIs?", o:["SUM()", "AVG()", "COUNT()", "All of the above"], a:3, e:"All four metrics (including MIN/MAX) are foundational for data visualization."},
+    {q:"Which query is INVALID in strict SQL mode?", o:["SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id;", "SELECT dept_id, salary FROM employees GROUP BY dept_id;", "SELECT AVG(salary) FROM employees;", "SELECT MAX(salary) FROM employees;"], a:1, e:"Selecting 'salary' without an aggregate or including it in GROUP BY is invalid because there isn't a 1-to-1 relationship per group."},
+    {q:"Which aggregate function helps in trend analysis?", o:["AVG()", "SUM()", "COUNT()", "All of the above"], a:3, e:"Trends track volume (SUM), velocity (COUNT), and consistency (AVG) over time."},
+    {q:"Which query finds departments having minimum salary greater than 30000?", o:["SELECT dept_id, MIN(salary) FROM employees GROUP BY dept_id HAVING MIN(salary) > 30000;", "SELECT MIN(salary) FROM employees;", "SELECT salary FROM employees;", "SELECT dept_id FROM employees;"], a:0, e:"Grouping by ID and filtering the aggregated MIN value identifies the groups correctly."},
+    {q:"Which query correctly uses multiple aggregate functions?", o:["SELECT dept_id, COUNT(*), AVG(salary), MAX(salary) FROM employees GROUP BY dept_id;", "SELECT dept_id FROM employees;", "SELECT COUNT(*) FROM employees;", "SELECT AVG(salary) FROM employees;"], a:0, e:"You can perform multiple distinct aggregate calculations within a single GROUP BY query."},
+    {q:"Which operation occurs first in SQL execution?", o:["GROUP BY", "HAVING", "WHERE", "SELECT"], a:2, e:"WHERE is the row filter; it executes before any grouping or selection logic."},
+    {q:"Which query identifies departments with highest employee count?", o:["SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id ORDER BY COUNT(*) DESC;", "SELECT COUNT(*) FROM employees;", "SELECT dept_id FROM employees;", "SELECT salary FROM employees;"], a:0, e:"Sort the grouped counts in descending order to see the largest group at the top."},
+    {q:"Which query returns overall average salary excluding NULL salaries?", o:["SELECT AVG(salary) FROM employees;", "SELECT COUNT(*) FROM employees;", "SELECT MAX(salary) FROM employees;", "SELECT dept_id FROM employees;"], a:0, e:"The AVG() function automatically excludes rows where the column is NULL."},
+    {q:"Which query is best optimized for counting all rows in modern DBMS?", o:["COUNT(column)", "COUNT(*)", "SUM(id)", "AVG(id)"], a:1, e:"Database engines optimized COUNT(*) to use metadata rather than scanning all column data."},
+    {q:"Which clause is mandatory when filtering aggregate results?", o:["WHERE", "HAVING", "ORDER BY", "LIMIT"], a:1, e:"You cannot use WHERE for aggregate results; HAVING is mandatory here."},
+    {q:"Which query calculates average salary only for IT department employees?", o:["SELECT AVG(salary) FROM employees WHERE dept_id = 'IT';", "SELECT dept_id FROM employees;", "SELECT salary FROM employees;", "SELECT COUNT(*) FROM employees;"], a:0, e:"WHERE limits the rows to IT only, then the single aggregate AVG is calculated."},
+    {q:"Which concept is MOST important for aggregate interview questions?", o:["Difference between WHERE and HAVING", "Difference between MIN() and MAX()", "Difference between SUM() and COUNT()", "Difference between AVG() and DISTINCT()"], a:0, e:"The distinction between row-level filtering (WHERE) and group-level filtering (HAVING) is the most tested grouping concept."}
+];
+
+let cur = 0;
+let score = 0;
+let answers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/60`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('opt-list');
+    list.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (answers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === answers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        list.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (answers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Execution Insight:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('prev-btn').disabled = cur === 0;
+    document.getElementById('next-btn').innerText = cur === quizData.length - 1 ? 'Finish Simulation' : 'Next';
+}
+
+function selectOption(idx) {
+    if (answers[cur] !== null) return;
+    answers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showResults();
+    } else {
+        loadQ();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Data Analyst Master! You understand SQL grouping and aggregation logic perfectly.";
+    else if(pct >= 70) msg = "Database Professional. You have a solid grasp of SUM, AVG, and HAVING logic.";
+    else msg = "Grouping Error: Review the difference between WHERE and HAVING to improve your performance.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Subquery Mastery - 45 MCQ Trainer</title>
+<style>
+    :root {
+        --accent: #00a8ff;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --panel-bg: #ffffff;
+        --text-dark: #2d3436;
+        --table-bg: #f8f9fa;
+    }
+    body { 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background-color: #000037; 
+        margin: 0; 
+        padding: 20px; 
+        display: flex; 
+        justify-content: center; 
+    }
+    .container { 
+        max-width: 900px; 
+        width: 100%; 
+        background: var(--panel-bg); 
+        padding: 25px; 
+        border-radius: 12px; 
+        box-shadow: 0 15px 50px rgba(0,0,0,0.5); 
+    }
+    .header { 
+        display: flex; 
+        justify-content: space-between; 
+        font-weight: bold; 
+        margin-bottom: 10px; 
+        color: #636e72; 
+    }
+    .progress-outer { 
+        background: #dfe6e9; 
+        height: 10px; 
+        border-radius: 5px; 
+        margin-bottom: 25px; 
+        overflow: hidden; 
+    }
+    .progress-inner { 
+        height: 100%; 
+        background: var(--accent); 
+        width: 0%; 
+        transition: 0.4s ease; 
+    }
+    .q-box h2 { 
+        font-size: 1.2rem; 
+        color: var(--text-dark); 
+        line-height: 1.5; 
+        margin-bottom: 20px; 
+        white-space: pre-wrap;
+    }
+    .opt { 
+        display: block; 
+        padding: 12px 18px; 
+        margin-bottom: 10px; 
+        border: 2px solid #dfe6e9; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        transition: 0.2s; 
+        background: #fff; 
+        font-size: 0.95rem;
+    }
+    .opt:hover:not(.locked) { 
+        border-color: var(--accent); 
+        background: #f1f9ff; 
+    }
+    .opt.correct { 
+        background: #d4edda !important; 
+        border-color: var(--success) !important; 
+        color: #155724; 
+        font-weight: 600; 
+    }
+    .opt.wrong { 
+        background: #f8d7da !important; 
+        border-color: var(--danger) !important; 
+        color: #721c24; 
+    }
+    .opt.locked { cursor: default; }
+
+    .exp-panel { 
+        margin-top: 15px; 
+        padding: 15px; 
+        border-radius: 8px; 
+        background: #eef2f7; 
+        border-left: 5px solid var(--accent); 
+        display: none; 
+        animation: slideUp 0.3s ease;
+        line-height: 1.5;
+        margin-bottom: 20px;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .reference-section {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 2px dashed #ddd;
+    }
+    .table-container {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+    }
+    table {
+        border-collapse: collapse;
+        font-size: 0.8rem;
+        background: var(--table-bg);
+        margin-bottom: 15px;
+        flex: 1;
+        min-width: 250px;
+    }
+    th, td {
+        border: 1px solid #ccc;
+        padding: 6px 10px;
+        text-align: left;
+    }
+    th { background: #eee; color: #333; }
+    caption { font-weight: bold; margin-bottom: 5px; color: #000037; text-align: left; }
+
+    .nav { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-top: 20px; 
+        padding-top: 15px; 
+    }
+    button { 
+        padding: 10px 25px; 
+        border: none; 
+        border-radius: 6px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        transition: 0.2s; 
+    }
+    .btn-next { background: #000037; color: white; }
+    .btn-prev { background: #95a5a6; color: white; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #final-screen { text-align: center; display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <div class="header">
+            <span id="q-label">Question 1/45</span>
+            <span id="score-label">Score: 0</span>
+        </div>
+        <div class="progress-outer"><div class="progress-inner" id="p-bar"></div></div>
+
+        <div class="q-box">
+            <h2 id="q-text">Parsing Query Logic...</h2>
+            <div id="opt-list"></div>
+            <div id="exp-panel" class="exp-panel"></div>
+        </div>
+
+        <!-- REFERENCE TABLES SECTION -->
+        <div class="reference-section">
+            <div class="table-container">
+                <table>
+                    <caption>employees Table</caption>
+                    <tr><th>id</th><th>name</th><th>dept_id</th><th>salary</th><th>mgr_id</th></tr>
+                    <tr><td>101</td><td>Amit</td><td>1</td><td>50000</td><td>201</td></tr>
+                    <tr><td>102</td><td>Neha</td><td>2</td><td>75000</td><td>202</td></tr>
+                    <tr><td>103</td><td>Rahul</td><td>2</td><td>62000</td><td>201</td></tr>
+                    <tr><td>104</td><td>Priya</td><td>3</td><td>90000</td><td>203</td></tr>
+                    <tr><td>105</td><td>Karan</td><td>2</td><td>45000</td><td>202</td></tr>
+                    <tr><td>106</td><td>Sneha</td><td>1</td><td>70000</td><td>201</td></tr>
+                    <tr><td>107</td><td>Vikas</td><td>3</td><td>85000</td><td>203</td></tr>
+                    <tr><td>108</td><td>Pooja</td><td>2</td><td>60000</td><td>202</td></tr>
+                </table>
+                <table>
+                    <caption>departments Table</caption>
+                    <tr><th>dept_id</th><th>dept_name</th></tr>
+                    <tr><td>1</td><td>HR</td></tr>
+                    <tr><td>2</td><td>IT</td></tr>
+                    <tr><td>3</td><td>Finance</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="nav">
+            <button class="btn-prev" id="btn-prev" onclick="nav(-1)">Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nav(1)">Next</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Subquery Simulation Complete!</h1>
+        <div style="font-size: 3rem; color: #000037; font-weight: 800; margin: 20px 0;" id="f-score">0</div>
+        <p id="f-msg" style="font-size: 1.2rem; color: #636e72; margin-bottom: 25px;"></p>
+        <button class="btn-next" onclick="location.reload()">Re-Execute Trainer</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {q:"Which query correctly finds employees earning more than the average salary?", o:["SELECT name FROM employees WHERE salary > (SELECT AVG(salary) FROM employees);", "SELECT name FROM employees WHERE salary > AVG(salary);", "SELECT name FROM employees GROUP BY AVG(salary);", "SELECT AVG(salary) FROM employees WHERE salary > salary;"], a:0, e:"The subquery calculates the average salary first. The outer query compares each individual salary against that constant scalar value."},
+    {q:"What type of subquery is used below?\n\nSELECT name FROM employees WHERE dept_id = (SELECT dept_id FROM departments WHERE dept_name='HR');", o:["Correlated Subquery", "Nested/Scalar Subquery", "Inline View", "Scalar Function"], a:1, e:"This is a basic nested subquery. The inner query executes once, returns a single value, and provides it to the outer query."},
+    {q:"Which operator is generally used when a subquery returns multiple rows?", o:["=", "!=", "IN", "BETWEEN"], a:2, e:"When a subquery returns more than one result, the '=' operator fails. 'IN' allows the outer query to match against any value in the list."},
+    {q:"Which query finds employees working in the IT department using a subquery?", o:["SELECT name FROM employees WHERE dept_id IN (SELECT dept_id FROM departments WHERE dept_name='IT');", "SELECT name FROM employees WHERE dept_name='IT';", "SELECT name FROM employees GROUP BY dept_name='IT';", "SELECT name FROM departments WHERE dept_name='IT';"], a:0, e:"The subquery fetches the ID for 'IT'. The outer query then pulls names for that specific ID."},
+    {q:"Which clause commonly contains subqueries?", o:["WHERE", "FROM", "HAVING", "All of the above"], a:3, e:"Subqueries are flexible; they can act as filters (WHERE), virtual tables (FROM), or grouping filters (HAVING)."},
+    {q:"Which query returns employees having the maximum salary?", o:["SELECT name FROM employees WHERE salary = (SELECT MAX(salary) FROM employees);", "SELECT MAX(name) FROM employees;", "SELECT name FROM employees GROUP BY salary;", "SELECT salary FROM employees WHERE MAX(salary);"], a:0, e:"A common mistake is trying to use MAX() in the WHERE clause directly. A subquery is required to find the value first."},
+    {q:"A subquery inside a WHERE clause is also called:", o:["Nested Query", "Aggregate Query", "Merge Query", "Constraint Query"], a:0, e:"Subqueries are often termed 'Nested Queries' because of the 'query within a query' structure."},
+    {q:"Which keyword checks the existence of rows in a subquery?", o:["CHECK", "EXISTS", "VERIFY", "ASSERT"], a:1, e:"EXISTS returns a boolean true if the subquery returns one or more rows, stopping as soon as a match is found."},
+    {q:"Which query checks whether the 'Finance' department exists in the table?", o:["SELECT * FROM departments WHERE EXISTS (SELECT * FROM departments WHERE dept_name='Finance');", "SELECT EXISTS(dept_name) FROM departments;", "SELECT dept_name FROM EXISTS departments;", "SELECT * FROM departments GROUP BY EXISTS;"], a:0, e:"The outer query runs only if the inner EXISTS subquery finds at least one row matching 'Finance'."},
+    {q:"Which query returns employees with the minimum salary?", o:["SELECT name FROM employees WHERE salary = (SELECT MIN(salary) FROM employees);", "SELECT MIN(name) FROM employees;", "SELECT salary FROM employees WHERE salary=MIN(salary);", "SELECT * FROM employees GROUP BY MIN(salary);"], a:0, e:"The subquery identifies the floor value, then the outer query returns the person earning it."},
+    {q:"Which subquery returns exactly one single value?", o:["Multiple-row subquery", "Correlated subquery", "Scalar subquery", "Nested table subquery"], a:2, e:"A Scalar subquery is one that returns exactly one row and one column (a single cell)."},
+    {q:"Which keyword is suitable when the subquery might return NULL values?", o:["EXISTS", "NOT IN", "LIKE", "DISTINCT"], a:0, e:"EXISTS is NULL-safe logic. 'NOT IN' can fail to return any rows if the subquery contains even one NULL value."},
+    {q:"Which query finds departments that actually have employees assigned to them?", o:["SELECT dept_name FROM departments d WHERE EXISTS (SELECT * FROM employees e WHERE e.dept_id=d.dept_id);", "SELECT dept_name FROM employees;", "SELECT * FROM departments GROUP BY employees;", "SELECT dept_name FROM departments WHERE dept_id=employees.dept_id;"], a:0, e:"This correlated subquery checks each department row against the employee table to confirm a relationship exists."},
+    {q:"Which subquery executes once for every row processed by the outer query?", o:["Scalar subquery", "Correlated subquery", "Nested subquery", "Independent subquery"], a:1, e:"Correlated subqueries are re-evaluated for each row of the outer query, making them powerful but potentially slower."},
+    {q:"Which keyword compares one value with multiple results from a subquery list?", o:["BETWEEN", "LIKE", "IN", "EXISTS"], a:2, e:"'IN' is the standard operator for checking if a value belongs to a set of results."},
+    {q:"Which query finds employees earning above their own department's average salary?", o:["SELECT name FROM employees e WHERE salary > (SELECT AVG(salary) FROM employees WHERE dept_id=e.dept_id);", "SELECT AVG(name) FROM employees;", "SELECT name FROM employees GROUP BY AVG(salary);", "SELECT salary FROM departments;"], a:0, e:"This is a Correlated subquery because the inner query uses 'e.dept_id' from the outer query to calculate specific averages."},
+    {q:"Which operator is most commonly used with correlated subqueries?", o:["EXISTS", "UNION", "DISTINCT", "ORDER BY"], a:0, e:"EXISTS/NOT EXISTS are the primary tools for checking relationships between rows in correlated logic."},
+    {q:"Which query returns department names with more than 2 employees?", o:["SELECT dept_name FROM departments d WHERE 2 < (SELECT COUNT(*) FROM employees e WHERE e.dept_id=d.dept_id);", "SELECT COUNT(*) FROM departments;", "SELECT dept_name FROM employees;", "SELECT * FROM departments GROUP BY COUNT(*);"], a:0, e:"The subquery counts workers for each department 'd' and compares the result to the constant 2."},
+    {q:"Which clause allows subqueries with aggregate functions in the filtering logic?", o:["WHERE", "HAVING", "ORDER BY", "DISTINCT"], a:1, e:"HAVING allows you to compare an aggregated result (like SUM) against another aggregated value from a subquery."},
+    {q:"Which query finds employees NOT working in the HR department?", o:["SELECT name FROM employees WHERE dept_id NOT IN (SELECT dept_id FROM departments WHERE dept_name='HR');", "SELECT name FROM departments;", "SELECT * FROM employees GROUP BY dept_name;", "SELECT name FROM employees WHERE NOT dept_name='HR';"], a:0, e:"The subquery identifies HR's ID, and NOT IN excludes any employees associated with that ID."},
+    {q:"Which statement about correlated subqueries is true?", o:["They execute only once", "They cannot use aggregates", "They reference outer query columns", "They always return one row"], a:2, e:"Correlated subqueries are defined by their dependency on the outer query's row context."},
+    {q:"Which query uses EXISTS correctly to find employees associated with a valid department?", o:["SELECT name FROM employees e WHERE EXISTS (SELECT * FROM departments d WHERE d.dept_id=e.dept_id);", "SELECT EXISTS(name) FROM employees;", "SELECT * FROM EXISTS employees;", "SELECT name GROUP BY EXISTS;"], a:0, e:"The subquery looks for a matching row in 'departments' for every employee row."},
+    {q:"Which query returns the second highest salary using a subquery?", o:["SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);", "SELECT salary FROM employees GROUP BY salary;", "SELECT MIN(salary) FROM employees;", "SELECT salary FROM employees WHERE salary=MAX(salary);"], a:0, e:"The inner query finds the top salary (90,000). The outer query finds the max salary that is less than that."},
+    {q:"Which keyword compares a value with ALL the values returned by a subquery?", o:["SOME", "EXISTS", "ALL", "ANYONE"], a:2, e:"'ALL' requires the condition to be true for every single item in the returned list."},
+    {q:"Which query finds employees earning more than every single HR employee?", o:["SELECT name FROM employees WHERE salary > ALL (SELECT salary FROM employees WHERE dept_id=1);", "SELECT salary FROM HR;", "SELECT * FROM employees GROUP BY ALL;", "SELECT name FROM employees WHERE ALL salary;"], a:0, e:"'ALL' ensures that the result salary is higher than even the highest paid person in department 1."},
+    {q:"Which operator returns true if the comparison matches at least one value in the subquery?", o:["ALL", "EXISTS", "ANY/SOME", "IN"], a:2, e:"'ANY' (synonymous with SOME) is true if any one item in the list satisfies the comparison."},
+    {q:"Which query finds employees earning more than at least one Finance employee?", o:["SELECT name FROM employees WHERE salary > ANY (SELECT salary FROM employees WHERE dept_id=3);", "SELECT ANY(salary) FROM employees;", "SELECT * FROM employees GROUP BY ANY;", "SELECT name FROM ANY employees;"], a:0, e:"If a Finance employee earns 85k and 90k, and someone earns 86k, they are included because 86 > 85."},
+    {q:"Which subquery type is generally the most resource-intensive?", o:["Scalar subquery", "Nested subquery", "Correlated subquery", "Aggregate subquery"], a:2, e:"Correlated subqueries are typically slower because they must be executed once for every row in the outer result set."},
+    {q:"Which query uses a subquery as a 'Derived Table' in the FROM clause?", o:["SELECT avg_salary FROM (SELECT AVG(salary) AS avg_salary FROM employees) AS temp;", "SELECT FROM employees;", "SELECT AVG(temp);", "SELECT salary GROUP BY temp;"], a:0, e:"When a subquery is in the FROM clause, it acts as a temporary table. It must usually be given an alias ('temp')."},
+    {q:"Which query finds departments with the highest average salary?", o:["SELECT dept_id FROM employees GROUP BY dept_id HAVING AVG(salary)=(SELECT MAX(avg_sal) FROM (SELECT AVG(salary) AS avg_sal FROM employees GROUP BY dept_id) x);", "SELECT AVG(dept_id) FROM employees;", "SELECT * FROM departments GROUP BY salary;", "SELECT MAX(dept_id) FROM employees;"], a:0, e:"This uses a derived table (x) to find all averages, then pulls the highest one to compare against the main groups."},
+    {q:"What happens if a scalar subquery accidentally returns multiple rows?", o:["First row is selected", "Query executes normally", "A runtime error occurs", "NULL is returned"], a:2, e:"Scalar subqueries must return exactly one value. Returning more results in an 'Operand should contain 1 column(s)' or similar error."},
+    {q:"Which query finds employees whose salary matches their department's maximum salary?", o:["SELECT name FROM employees e WHERE salary=(SELECT MAX(salary) FROM employees WHERE dept_id=e.dept_id);", "SELECT MAX(name) FROM employees;", "SELECT * FROM departments;", "SELECT salary GROUP BY MAX(salary);"], a:0, e:"This correlated subquery finds the local maximum for the specific department 'e' currently being looked at."},
+    {q:"Which operator can produce unexpected results if the subquery contains a NULL?", o:["EXISTS", "NOT EXISTS", "NOT IN", "IN"], a:2, e:"If a NOT IN subquery returns a list containing a NULL, the entire outer query will return zero rows because NULL comparison is 'unknown'."},
+    {q:"Which is the safer, NULL-proof alternative to 'NOT IN'?", o:["EXISTS / NOT EXISTS", "DISTINCT", "ORDER BY", "GROUP BY"], a:0, e:"EXISTS uses 'Two-Valued Logic' (true/false) whereas IN uses 'Three-Valued Logic' (true/false/unknown), making EXISTS more reliable with NULLs."},
+    {q:"Which query finds managers (employees who supervise others)?", o:["SELECT name FROM employees WHERE emp_id IN (SELECT manager_id FROM employees);", "SELECT manager_id FROM departments;", "SELECT * FROM managers;", "SELECT name GROUP BY manager_id;"], a:0, e:"The subquery gets all IDs found in the 'manager_id' column. The outer query finds the names belonging to those IDs."},
+    {q:"Which query identifies 'Individual Contributors' (employees with no subordinates)?", o:["SELECT name FROM employees e WHERE NOT EXISTS (SELECT * FROM employees x WHERE x.manager_id=e.emp_id);", "SELECT * FROM employees GROUP BY manager_id;", "SELECT name FROM managers;", "SELECT emp_id FROM employees WHERE manager_id;"], a:0, e:"NOT EXISTS confirms that the employee's ID does not appear in the manager_id column of any other row."},
+    {q:"In a standard nested query, which part is executed first?", o:["Outer query", "JOIN logic", "Inner subquery", "HAVING filters"], a:2, e:"Normally, the inner query is executed once to provide a value or list of values to the outer query."},
+    {q:"Which query returns unique department IDs using a subquery structure?", o:["SELECT DISTINCT dept_id FROM (SELECT dept_id FROM employees) x;", "SELECT dept_id GROUP BY DISTINCT;", "SELECT * FROM DISTINCT employees;", "SELECT UNIQUE dept_id;"], a:0, e:"The subquery selects all IDs, and the outer query applies DISTINCT to the resulting set."},
+    {q:"Which clause cannot directly use an aggregate function unless it is part of a subquery?", o:["WHERE", "HAVING", "SELECT", "ORDER BY"], a:0, e:"Aggregate functions aren't allowed in WHERE. You must use 'WHERE salary > (SELECT AVG...)' to bypass this rule."},
+    {q:"Which query correctly uses a subquery inside a HAVING clause to compare against a global average?", o:["SELECT dept_id, AVG(salary) FROM employees GROUP BY dept_id HAVING AVG(salary) > (SELECT AVG(salary) FROM employees);", "SELECT AVG(salary) WHERE dept_id;", "SELECT * GROUP BY AVG(salary);", "SELECT salary FROM AVG(employees);"], a:0, e:"This filters for groups whose average is higher than the average of all company employees."},
+    {q:"Which query returns employees sharing the same salary as at least one other person?", o:["SELECT name FROM employees e WHERE salary IN (SELECT salary FROM employees GROUP BY salary HAVING COUNT(*) > 1);", "SELECT salary FROM duplicate;", "SELECT * GROUP BY salary;", "SELECT name FROM employees WHERE duplicate(salary);"], a:0, e:"The inner query finds salaries that appear more than once. The outer query finds the people earning them."},
+    {q:"Which query demonstrates a 'Nested' subquery (three levels)?", o:["SELECT name FROM employees WHERE dept_id=(SELECT dept_id FROM departments WHERE dept_name=(SELECT MAX(dept_name) FROM departments));", "SELECT * FROM nested employees;", "SELECT MAX(name) GROUP BY nested;", "SELECT dept_id FROM AVG(employees);"], a:0, e:"There is a query inside a query inside a query. Execution moves from the deepest level outwards."},
+    {q:"Which query finds employees earning more than the company average but less than their department maximum?", o:["SELECT name FROM employees e WHERE salary > (SELECT AVG(salary) FROM employees) AND salary < (SELECT MAX(salary) FROM employees WHERE dept_id=e.dept_id);", "SELECT salary GROUP BY AVG;", "SELECT * FROM salary;", "SELECT MAX(name) FROM employees;"], a:0, e:"This combines a nested scalar subquery (for average) and a correlated subquery (for department max)."},
+    {q:"Which query uses a multi-row subquery correctly to find employees in departments with 'i' in the name?", o:["SELECT name FROM employees WHERE dept_id IN (SELECT dept_id FROM departments WHERE dept_name LIKE '%i%');", "SELECT dept_id=(SELECT dept_id FROM departments);", "SELECT * GROUP BY dept_name;", "SELECT name FROM multirow;"], a:0, e:"Since 'IT' and 'Finance' both have 'i', the inner query returns (2, 3). 'IN' is required to match both."},
+    {q:"Which statement about subqueries is TRUE?", o:["Subqueries cannot contain GROUP BY", "Subqueries cannot use aggregate functions", "Subqueries can be nested multiple levels deep", "Subqueries work only in the SELECT statement"], a:2, e:"SQL allows deep nesting of subqueries, allowing for extremely complex data retrieval logic."}
+];
+
+let cur = 0;
+let score = 0;
+let answers = new Array(quizData.length).fill(null);
+
+function loadQ() {
+    const data = quizData[cur];
+    document.getElementById('q-label').innerText = `Question ${cur + 1}/${quizData.length}`;
+    document.getElementById('p-bar').style.width = `${((cur + 1) / quizData.length) * 100}%`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const container = document.getElementById('opt-list');
+    container.innerHTML = '';
+    
+    data.o.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.innerText = opt;
+        
+        if (answers[cur] !== null) {
+            div.classList.add('locked');
+            if (i === data.a) div.classList.add('correct');
+            if (i === answers[cur] && i !== data.a) div.classList.add('wrong');
+        } else {
+            div.onclick = () => selectOption(i);
+        }
+        container.appendChild(div);
+    });
+
+    const exp = document.getElementById('exp-panel');
+    if (answers[cur] !== null) {
+        exp.style.display = 'block';
+        exp.innerHTML = `<strong>Technical Logic:</strong> ${data.e}`;
+    } else {
+        exp.style.display = 'none';
+    }
+
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').innerText = cur === quizData.length - 1 ? 'Finish Simulation' : 'Next';
+}
+
+function selectOption(idx) {
+    if (answers[cur] !== null) return;
+    answers[cur] = idx;
+    if (idx === quizData[cur].a) {
+        score++;
+        document.getElementById('score-label').innerText = `Score: ${score}`;
+    }
+    loadQ();
+}
+
+function nav(step) {
+    cur += step;
+    if (cur >= quizData.length) {
+        showResults();
+    } else {
+        loadQ();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-ui').style.display = 'none';
+    document.getElementById('final-screen').style.display = 'block';
+    document.getElementById('f-score').innerText = `${score} / ${quizData.length}`;
+    const pct = (score / quizData.length) * 100;
+    let msg = "";
+    if(pct >= 90) msg = "Query Master! You have a professional grasp of nested and correlated subqueries.";
+    else if(pct >= 70) msg = "SQL Developer. You understand subquery mechanics and existence checks well.";
+    else msg = "Nested Error: Review the difference between scalar and correlated subqueries.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQ();
+</script>
+</body>
+</html>
